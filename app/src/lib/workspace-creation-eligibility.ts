@@ -2,7 +2,7 @@
 export function isWorkspaceCreationAccount(user: {
   primaryEmailAddress?: {
     emailAddress: string;
-    verification?: { status: string } | null;
+    verification?: { status: string | null } | null;
   } | null;
 } | null | undefined): boolean {
   const email = user?.primaryEmailAddress;

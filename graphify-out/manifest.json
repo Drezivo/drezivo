@@ -9162,9 +9162,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/workspace-creation-eligibility.ts": {
-    "mtime": 1795360641.0356889,
-    "seen": 1795969034.9919722,
-    "ast_hash": "19a63ba37ab06edf39b5c668e9798085",
+    "mtime": 1795983629.5937672,
+    "seen": 1795984038.0453565,
+    "ast_hash": "c70beff25d60a39bbb954cff3a612c04",
     "semantic_hash": ""
   },
   "app/tests/e2e/workspace-creation.spec.ts": {
@@ -9177,6 +9177,12 @@
     "mtime": 1795360845.5658422,
     "seen": 1795969034.9919722,
     "ast_hash": "a6d5187cf5e0e3bc90c4010d913e0457",
+    "semantic_hash": ""
+  },
+  "app/tests/unit/workspace-creation-eligibility.test.ts": {
+    "mtime": 1795983630.4870408,
+    "seen": 1795984038.0719244,
+    "ast_hash": "702448810eec29e6f3aad107f18084ee",
     "semantic_hash": ""
   }
 }
