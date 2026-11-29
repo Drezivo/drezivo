@@ -1,51 +1,51 @@
 # Graph Report - atomic-staff-reservations  (2026-11-30)
 
 ## Corpus Check
-- 1597 files · ~1,158,286 words
+- 1598 files · ~1,158,361 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 50 file(s) not represented in the graph (top: (none) 28, .jsonc 5, .example 4)
+- Unclassified: 55 file(s) not represented in the graph (top: (none) 28, .jsonc 5, .excalidraw 5)
 
 ## Summary
-- 11380 nodes · 28892 edges · 672 communities (491 shown, 181 thin omitted)
+- 11381 nodes · 28893 edges · 672 communities (491 shown, 181 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 645 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `af94a547`
+- Built from commit: `b7277831`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - fittings.service.ts
 - withTenantTransaction
-- reservations.review.service.ts
+- StateConflictError
 - worker.mjs
 - pg
 - README.md
-- Button
+- ValidationError
 - files.service.ts
 - Input
-- fittings.controller.ts
+- dashboard-overview.test.tsx
 - ObjectStorage
-- ref_vitest
+- server.ts
 - StateConflictError
 - new-reservation-sheet.tsx
 - reservations-page.tsx
 - reservations.quote.ts
 - storefront-cms.service.ts
-- catalogue-import-route.test.ts
-- ref_testing_library_react
+- catalogue-archive-clothing-route.test.ts
+- requireTestDatabaseUrl
 - Button
-- fittings.observability.ts
+- client.ts
 - item-view.tsx
-- drezivo-api.ts
-- runner.ts
+- clothing-details-page.tsx
+- onboarding.repository.ts
 - guest-booking.service.ts
 - tenant-bootstrap.repository.ts
 - Drezivo — Technical Requirements Document
-- storefront-api.ts
+- subscription-payment-reviewed.ts
 - web/package.json
-- detail.ts
+- common/money.ts
 - reservation-create.test.ts
 - (marketing)/page.tsx
 - staff.ts
@@ -54,10 +54,10 @@
 - Historical setup checklist, superseded
 - calendar-availability-page.tsx
 - ref_child_process
-- onboarding-plan.tsx
+- ref_testing_library_react
 - fittings.finance.service.ts
 - cn
-- worker.ts
+- runner.ts
 - Membership
 - Migrations
 - fittings.mutation.service.ts
@@ -71,7 +71,7 @@
 - entitlements.service.ts
 - membership-invitations.service.ts
 - app/src/app/layout.tsx
-- accept-invitation.tsx
+- catalogue-files.test.ts
 - marketing-content.ts
 - edit-clothing-page.tsx
 - clerk.adapter.ts
@@ -80,28 +80,28 @@
 - Obsidian Bases Skill
 - Clothing-rental-saas-pages.md
 - atelier-scene.ts
-- subscription-payment-reviewed.ts
-- fitting.ts
+- shared/errors.ts
+- ref_zod
 - (marketing)/layout.tsx
 - Drezivo Data Processing Addendum
-- app.ts
+- ref_vitest
 - payment-methods.service.ts
 - operations.repository.ts
 - billing.service.ts
 - Reservation Checklist
-- client.ts
+- customers.controller.ts
 - Drezivo Product Requirements Document
 - operator-plan-change.service.ts
 - membership-invitation-claim.service.ts
 - dependencies
-- edit-clothing-page.test.tsx
+- integration/dashboard-overview.test.ts
 - steps
 - app/.github/workflows/ci.yml
 - contracts/.github/workflows/ci.yml
 - Operating Model.md
 - web/.github/workflows/ci.yml
 - tenancy.repository.ts
-- capture-photo-file.test.ts
+- internal-media.routes.ts
 - reservations.command.service.ts
 - calendar.ts
 - clerk.routes.ts
@@ -109,45 +109,45 @@
 - Tenancy Checklist: What, Why, and How
 - Drezivo — Logical Database Specification
 - config/index.ts
-- seed-local-clothing.ts
-- client.ts
+- customers.routes.ts
+- pg
 - Implementation Checklist
 - members.service.ts
 - Drezivo — Logical Database Specification
 - Fittings Backend Decision Record
-- schema/finance.ts
+- customers.service.ts
 - Rental Day Counting Alignment Implementation Plan
-- checkout-rules.ts
+- worker.ts
 - Drezivo — Market Research and Product Review
 - Drezivo Product Requirements Document
 - reservations.repository.ts
 - fittings.command.service.ts
 - Tenancy, Onboarding, Clerk, Memberships, and Billing Foundation
-- customers.service.ts
+- customers.repository.ts
 - clerk.schemas.ts
 - Product Requirements Document (PRD)
 - plan-showcase.tsx
 - catalogue-backup.service.ts
-- ValidationError
+- drezivo-api.ts
 - build
 - onboarding.persistence.ts
 - billing-payments.service.ts
 - fittings.repository.ts
-- fittings.routes.ts
+- Reservations V1 End-to-End Checklist
 - dependencies
 - compilerOptions
-- plan
+- ref_react
 - Drezivo API
 - Contributing to `docs`
 - compilerOptions
 - steps
 - tenancy.ts
 - HIGH (P0) — owner workspace transactional core
-- ref_zod
+- handlers/file-image-variants.ts
 - Drezivo — Technical Requirements Document
 - compilerOptions
 - Decision Register.md
-- tenancy.ts
+- fittings-page.test.tsx
 - compilerOptions
 - post-auth-resolver.tsx
 - API Security Review 2026-09-23
@@ -158,24 +158,24 @@
 - Drezivo — Logical Database Specification v2
 - package.json
 - calendar-schedule-page.tsx
-- fittings-page.test.tsx
+- lib/theme.ts
 - schema/billing.ts
 - Fittings Prototype Review Gate
 - Decisions
 - Decision
 - Frontend
 - api/package.json
-- shared/errors.ts
-- membership-invitations.dispatcher.ts
+- internal-operator.routes.ts
+- checkout-rules.ts
 - Phase 2 — Backend Endpoints and Contracts
 - fittings-phase2-integrity.test.ts
 - error
 - Clothing Rental SaaS — Customer Public Storefront Pages.md
-- Obsidian Flavored Markdown Skill
+- clerk-organization-cleanup.ts
 - OnboardingEntry
 - storefront-guest-booking.test.ts
-- lib/theme.ts
-- payment-method-settings-page.tsx
+- catalogue-add-clothing-route.test.ts
+- FileObjectId
 - clothing-availability-timeline.test.ts
 - members-settings-page.test.tsx
 - Phase 1 — Frontend First
@@ -193,16 +193,16 @@
 - scripts
 - internal-operator.routes.ts
 - Feature test engineer
-- clerk-organization-cleanup.ts
+- fittings.test.ts
 - contracts/package.json
 - devDependencies
-- Callouts Reference
+- free-plan-upgrade.test.ts
 - docs/package.json
-- dashboard-access-gate.test.tsx
+- Callouts Reference
 - Core Rental Operations V1 End-to-End Checklist
 - backend
 - before-after.tsx
-- ForbiddenError
+- guest-booking.routes.ts
 - operations.controller.ts
 - operations.service.ts
 - schema/finance.ts
@@ -210,15 +210,15 @@
 - Current request paths
 - Object-storage migration and cutover
 - LOW (P2) — platform, operator, and hardening
-- catalogue-read-model.test.ts
-- middleware.ts
+- HIGH (P0) — owner workspace transactional core
+- Callouts Reference
 - web/src/app/layout.tsx
 - catalogue-edit-clothing-route.test.ts
 - src/index.ts
 - Drezivo Privacy Policy
 - Guest Reservation Email Verification Removal Plan
 - updates
-- .claude/agents/performance-reviewer/performance-reviewer.md
+- storefront-guest-booking.test.ts
 - MEDIUM (P1) — V1 completeness
 - generate.ts
 - app/package.json
@@ -230,9 +230,9 @@
 - migration_action
 - Drezivo Root Repository Architecture
 - api/AGENTS.md
-- PermissionCode
+- catalogue-import-route.test.ts
 - schema/catalogue.ts
-- Embeds Reference
+- Obsidian Flavored Markdown Skill
 - Obsidian Flavored Markdown Skill
 - Phase 3 — Wiring Frontend to Backend
 - validate-backend.mjs
@@ -240,23 +240,23 @@
 - jobs.ts
 - fittings-phase9-security.test.ts
 - WorkerRunner
-- Git and delivery workflow — AUTO-LOADED
+- fittings-phase9-concurrency.test.ts
 - 0012. Email-free guest reservation and fitting flow
 - access.ts
 - baseline.js
-- onboarding-plan.test.tsx
+- Git and delivery workflow — AUTO-LOADED
 - .codex/agents/performance-reviewer/performance-reviewer.md
 - IdempotencyKeyReusedError
-- integration/dashboard-overview.test.ts
+- clothing-availability-timeline.test.ts
 - operator-proof-link.ts
 - Git and delivery workflow — AUTO-LOADED
-- Supabase Managed PostgreSQL.md
+- 0009-supabase-managed-postgresql.md
 - preview-migrations
 - wayfinder/SKILL.md
 - api/.claude/agents/security-reviewer.md
 - clothing-details-page.tsx
 - api/.codex/agents/security-reviewer.md
-- Git and delivery workflow — AUTO-LOADED
+- fittings-phase9-security.test.ts
 - add-clothing-page.test.tsx
 - drezivo-api-fittings.test.ts
 - Git and delivery workflow — AUTO-LOADED
@@ -266,7 +266,7 @@
 - interface
 - StaffSignInForm
 - compilerOptions
-- onboarding-status-panel.tsx
+- worker.test.mjs
 - Notes.md
 - API Module Boundaries and Layering
 - Worker on Cloud Run Jobs (Stage 1, no monthly fee)
@@ -275,7 +275,7 @@
 - staging-migrations
 - .claude/agents/security-reviewer/security-reviewer.md
 - .codex/agents/security-reviewer/security-reviewer.md
-- API Response Envelope and Consumer Update
+- operator-proof-link.ts
 - Tenancy, Owner Onboarding, Clerk, Memberships, and Billing V1 Checklist
 - scripts
 - fittings.ts
@@ -288,8 +288,8 @@
 - api/.codex/agents/frontend-designer.md
 - result.ts
 - Self-Hosted Vault Sync
-- fittings-phase6-settings-hours.test.ts
-- customer
+- reservation-list-read-model.test.ts
+- help-center-page.tsx
 - public-storefront-cache-staging.md
 - Environments
 - app/.claude/agents/code-reviewer.md
@@ -315,15 +315,15 @@
 - api/.codex/agents/silent-failure-hunter.md
 - hooks
 - api/.github/workflows/ci.yml
-- clothing-page.test.tsx
+- catalogue-asset-lifecycle-route.test.ts
 - Drezivo Home.md
 - 0006. Consolidate the Drezivo workspaces into one monorepo
 - app/.claude/agents/silent-failure-hunter.md
 - hooks
 - app/.codex/agents/silent-failure-hunter.md
 - hooks
-- reservation-mutation-actions.test.tsx
-- Git and delivery workflow — AUTO-LOADED
+- fittings-phase6-settings-hours.test.ts
+- Obsidian Flavored Markdown Skill
 - contracts/.claude/agents/silent-failure-hunter.md
 - hooks
 - contracts/.codex/agents/silent-failure-hunter.md
@@ -341,14 +341,14 @@
 - hooks
 - reservation-status.ts
 - Stage a branch for testing
-- 0013. Standard plan pilot capacity
+- customer
 - api/.github/PULL_REQUEST_TEMPLATE.md
 - commit-hygiene
 - steps
 - postgres
 - shared/pagination.ts
 - tsconfig.test.json
-- 0.1.0
+- .claude/agents/performance-reviewer/performance-reviewer.md
 - Reservations V1 End-to-End Checklist
 - Code Quality
 - Code Quality
@@ -357,16 +357,16 @@
 - JSON Canvas Skill
 - JSON Canvas Skill
 - text
-- Lessons
+- .codex/agents/performance-reviewer/performance-reviewer.md
 - contracts/.github/PULL_REQUEST_TEMPLATE.md
 - AGENTS.md
 - Clerk account deletion controls
 - AGENTS.md
-- motion-root.tsx
+- reservation-mutation-actions.test.tsx
 - 3. Clothing Catalog
-- staff-auth-page.tsx
+- Embeds Reference
 - api
-- storefront.routes.ts
+- Embeds Reference
 - Drezivo — Product and Architecture Pack
 - photo-extraction.test.ts
 - Frontend
@@ -379,8 +379,8 @@
 - cloudbuild.yaml
 - Engineering Standards — write it like company code
 - verify
-- new-fitting-sheet.test.tsx
-- Fittings V1.1 Implementation Checklist
+- catalogue-scale-bounds.test.ts
+- Git and delivery workflow — AUTO-LOADED
 - Engineering Standards — write it like company code
 - Engineering Standards — write it like company code
 - fittings-phase7-finance.test.ts
@@ -393,7 +393,7 @@
 - Engineering Standards — write it like company code
 - Engineering Standards — write it like company code
 - 11. Core Customer-Side Principle
-- drezivo-api-business-hours.test.ts
+- add-clothing-page.test.tsx
 - platform-payment-assertion.test.ts
 - env
 - production-migrations
@@ -408,12 +408,12 @@
 - api/.github/ISSUE_TEMPLATE/feature_request.md
 - with
 - Migrations
-- business-settings-page.test.tsx
+- reservation-phase0-integrity.test.ts
 - FakeReadStorage
 - Code Quality
 - app/.github/ISSUE_TEMPLATE/bug_report.md
 - app/.github/ISSUE_TEMPLATE/feature_request.md
-- Monorepo Workspace Map
+- business-settings-page.test.tsx
 - Knap
 - Platform payment QR storage
 - Knap
@@ -424,10 +424,10 @@
 - minio
 - No tracked `.env` files — EVER
 - No tracked `.env` files — EVER
-- catalogue-archive-clothing-route.test.ts
+- app/src/app/not-found.tsx
 - docs/.github/ISSUE_TEMPLATE/bug_report.md
 - docs/.github/ISSUE_TEMPLATE/feature_request.md
-- Security incident: leaked credential
+- drezivo-api-business-hours.test.ts
 - .github/PULL_REQUEST_TEMPLATE.md
 - web/.github/ISSUE_TEMPLATE/bug_report.md
 - web/.github/ISSUE_TEMPLATE/feature_request.md
@@ -447,10 +447,10 @@
 - Drezivo Security Overview
 - Durable lessons
 - Drezivo Second Brain
-- shared/money.ts
+- Monorepo Workspace Map
 - Durable lessons
 - Drezivo Second Brain
-- 0009. Supabase as the managed PostgreSQL provider
+- 0018. Narrow operator trial plan changes
 - contracts/.claude/hooks/block-dangerous-commands.sh
 - Idempotency, Concurrency & Security — NON-NEGOTIABLE
 - contracts/.codex/hooks/block-dangerous-commands.sh
@@ -461,9 +461,9 @@
 - Idempotency, Concurrency & Security — NON-NEGOTIABLE
 - docs/.github/PULL_REQUEST_TEMPLATE.md
 - Clerk verification email template
-- 0018. Narrow operator trial plan changes
+- accept-invitation.test.tsx
 - Drezivo Acceptable Use Policy
-- Continuous integration baseline
+- clothing-details-page.test.tsx
 - Incident response
 - web/.claude/hooks/block-dangerous-commands.sh
 - Idempotency, Concurrency & Security — NON-NEGOTIABLE
@@ -485,8 +485,8 @@
 - @testing-library/react@^16.2.0
 - Lessons
 - Lessons
-- resolve-staff-landing.test.ts
-- 0015. Starter and Standard subscription plans
+- workspace-access.test.ts
+- Continuous integration baseline
 - Lessons
 - No tracked env files
 - Lessons
@@ -526,8 +526,8 @@
 - docs/.codex/hooks/session-start.sh
 - 10. What Should Be Public vs Private
 - 7. Reservation Confirmation
-- workspace-access.test.ts
-- onboarding.dto.ts
+- 0011. One Standard plan during the pilot
+- 0014. Standard plan price
 - Drezivo organization profile template
 - web/postcss.config.mjs
 - Codex project guidance
@@ -556,10 +556,10 @@
 - api/.codex/rules/session-lifecycle.md
 - api/.codex/rules/testing.md
 - api/.codex/rules/writing-style.md
-- reservations-page.test.tsx
+- clothing-page.test.tsx
 - Pilot operation (free tier, no separate worker)
 - Drezivo Cookie Notice
-- Drezivo Home
+- guest-renter-steps-image.tsx
 - Clothing Availability Timeline — Backend
 - api/scripts/branch-protection.sh
 - app/.claude/hooks/scan-secrets.sh
@@ -581,13 +581,13 @@
 - app/.codex/rules/testing.md
 - app/.codex/rules/writing-style.md
 - staffFileMediaUrl
-- 2026-09-17
-- 2026-09-16
 - next@15.5.24
+- read-excel-file
+- eslint-config-next@15.5.27
 - read-excel-file
 - Drezivo Legal and Trust Documentation
 - Drezivo documentation
-- eslint-config-next@15.5.27
+- @types/react@19.0.8
 - operator-workspace-repair.md
 - app/postcss.config.mjs
 - app/scripts/branch-protection.sh
@@ -630,8 +630,8 @@
 - vitest@^5.0.3
 - yaml
 - contracts/scripts/branch-protection.sh
-- @types/react@19.0.8
 - @typescript-eslint/eslint-plugin@^8.24.0
+- vitest@^5.0.3
 - docs/CLAUDE.md
 - docs/.claude/hooks/scan-secrets.sh
 - docs/.claude/hooks/warn-large-files.sh
@@ -666,11 +666,11 @@
 - vitest@^5.0.3
 - Git and delivery workflow — AUTO-LOADED
 - lint-staged
-- readOperationalCalendarEvents
-- Drezivo Second Brain
+- recovery-availability-hint.test.ts
 - eslint@^9.39.1
 - @tailwindcss/postcss@^4.0.6
 - @typescript-eslint/parser@^8.24.0
+- lint-staged
 
 ## God Nodes (most connected - your core abstractions)
 1. `ValidationError` - 392 edges
@@ -687,14 +687,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Commit messages — Conventional Commits, enforced by commitlint` --references--> `Db`  [INFERRED]
   app/.claude/rules/git-workflow.md → api/src/db/client.ts
-- `Commit messages — Conventional Commits, enforced by commitlint` --references--> `Db`  [INFERRED]
-  app/.codex/rules/git-workflow.md → api/src/db/client.ts
 - `Scopes` --references--> `Db`  [INFERRED]
   app/CONTRIBUTING.md → api/src/db/client.ts
+- `Commit messages — Conventional Commits, enforced by commitlint` --references--> `Db`  [INFERRED]
+  contracts/.claude/rules/git-workflow.md → api/src/db/client.ts
+- `Commit messages — Conventional Commits, enforced by commitlint` --references--> `Db`  [INFERRED]
+  contracts/.codex/rules/git-workflow.md → api/src/db/client.ts
 - `Scopes` --references--> `Db`  [INFERRED]
   contracts/CONTRIBUTING.md → api/src/db/client.ts
-- `Commit messages — Conventional Commits, enforced by commitlint` --references--> `Db`  [INFERRED]
-  docs/.claude/rules/git-workflow.md → api/src/db/client.ts
 
 ## Import Cycles
 - None detected.
@@ -702,104 +702,104 @@
 ## Communities (672 total, 181 thin omitted)
 
 ### Community 0 - "fittings.service.ts"
-Cohesion: 0.09
-Nodes (39): ensureFittingCapacitySlots(), allowedActions(), assertFittingReadContext(), GarmentJson, getFittingDetail(), getFittingIntakeOptions(), getFittingList(), getFittingSettings() (+31 more)
+Cohesion: 0.21
+Nodes (18): appendFittingSettingsAudit(), deactivateFittingCapacitySlotsAbove(), FittingCapacityClaimAssignment, FittingCapacitySlotRebalanceRow, insertFittingCapacityClaimsForRebalance(), LockedFittingSettingsCommandRow, lockFittingCapacitySlotsForRebalance(), lockFittingSettingsForCommand() (+10 more)
 
 ### Community 1 - "withTenantTransaction"
-Cohesion: 0.03
-Nodes (91): withOperatorTenantTransaction(), withTenantTransaction(), assertReservationReadContext(), createStaffReservation(), getReservationDetail(), getReservationList(), getReservationPaymentReceipts(), adminUrl (+83 more)
-
-### Community 2 - "reservations.review.service.ts"
 Cohesion: 0.04
-Nodes (172): FittingPaymentVerifyCommandResponse, FittingActionCommandResponse, RemoveTenantMemberResult, PaymentMethodCommandResponse, PaymentRenterStepsCommandResponse, childKey(), Context, createAtomicStaffReservation() (+164 more)
+Nodes (91): withOperatorTenantTransaction(), withTenantTransaction(), getCatalogueCategories(), getCatalogueClothingList(), Request, CentralPaymentRow, listCentralPayments(), CentralPaymentsContext (+83 more)
+
+### Community 2 - "StateConflictError"
+Cohesion: 0.04
+Nodes (159): childKey(), Context, createAtomicStaffReservation(), Response, assertCancellableAllocation(), assertCancellationState(), cancelReservationByStaff(), expireInsteadOfCancel() (+151 more)
 
 ### Community 3 - "worker.mjs"
-Cohesion: 0.17
-Nodes (12): AUTH_FAILURES, browserResponse(), cacheKeyFor(), directApiRequest(), failure(), fallbackToApi(), handleMedia(), IMAGE_TYPES (+4 more)
+Cohesion: 0.26
+Nodes (11): AUTH_FAILURES, browserResponse(), cacheKeyFor(), directApiRequest(), failure(), fallbackToApi(), handleMedia(), IMAGE_TYPES (+3 more)
 
 ### Community 4 - "pg"
-Cohesion: 0.05
-Nodes (31): adminUrl, clerk, SeededWebhook, adminUrl, appUrl, withWorkerTransaction(), workerUrl, adminUrl (+23 more)
+Cohesion: 0.22
+Nodes (14): baseSelect(), cursorPredicate(), decodeCursor(), encodeCursor(), escapeLikePattern(), FittingDetailReadRow, FittingIntakeCustomerRow, FittingListCursor (+6 more)
 
 ### Community 5 - "README.md"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (3): Drezivo root agent instructions, graphify, Drezivo security foundation template
 
-### Community 6 - "Button"
-Cohesion: 0.07
-Nodes (52): CustomersRoute(), GlobalError(), ArchiveCustomerDialog(), ActivityValue(), ContactItem(), CustomerDetails(), CustomerDetailsSheet(), DetailSection() (+44 more)
+### Community 6 - "ValidationError"
+Cohesion: 0.04
+Nodes (133): archiveClothingController(), changeClothingSizingModeController(), createAssetMaintenanceBlockController(), createCatalogueCategoryController(), createClothingController(), createClothingVariantController(), createPhysicalAssetController(), getCatalogueClothingDetailController() (+125 more)
 
 ### Community 7 - "files.service.ts"
-Cohesion: 0.07
-Nodes (59): CatalogueBackupContext, authorizeImportUploads(), createImportClothing(), failure(), finalizeImportUploads(), ImportContext, ItemCommand, runItems() (+51 more)
+Cohesion: 0.03
+Nodes (146): config, boundStoredObjectBody(), ReadAuthorization, StoredObjectMetadata, StoredObjectRead, UploadAuthorization, UploadedObjectMetadata, asAsyncByteStream() (+138 more)
 
 ### Community 8 - "Input"
-Cohesion: 0.05
-Nodes (91): Page(), Page(), Page(), Page(), Page(), Page(), StorefrontLayout(), Page() (+83 more)
+Cohesion: 0.04
+Nodes (106): Page(), Page(), Page(), Page(), Page(), Page(), StorefrontLayout(), Page() (+98 more)
 
-### Community 9 - "fittings.controller.ts"
-Cohesion: 0.14
-Nodes (28): FittingCreateContext, attachFittingPaymentReceiptController(), cancelFittingController(), commandContext(), completeFittingController(), configurationContext(), confirmFittingController(), createFittingController() (+20 more)
+### Community 9 - "dashboard-overview.test.tsx"
+Cohesion: 0.25
+Nodes (5): auth, dashboardApi, fittingFixtureId, overview, reservationFixtureId
 
 ### Community 10 - "ObjectStorage"
 Cohesion: 0.08
 Nodes (22): MAX_STORED_OBJECT_READ_BYTES, ObjectStorage, ExtractDependencies, createMediaReadGrant(), MEDIA_READ_GRANT_TTL_SECONDS, MediaReadGrant, SelectedMediaObject, selectMediaObject() (+14 more)
 
-### Community 11 - "ref_vitest"
+### Community 11 - "server.ts"
 Cohesion: 0.03
-Nodes (66): __dirname, main(), MIGRATIONS_DIR, classifyRemoteMigrationConnection(), RemoteMigrationConnectionMode, resolveMigrationDatabaseUrl(), assertInvitationResolverIsNotAlreadyInstalled(), inspectMigrationHistory() (+58 more)
+Nodes (75): __dirname, main(), MIGRATIONS_DIR, classifyRemoteMigrationConnection(), RemoteMigrationConnectionMode, resolveMigrationDatabaseUrl(), assertInvitationResolverIsNotAlreadyInstalled(), inspectMigrationHistory() (+67 more)
 
 ### Community 12 - "StateConflictError"
 Cohesion: 0.05
-Nodes (135): AssetOperationalConstraints, createDisruptionsForThreatenedReservations(), CreatedMaintenanceBlock, createMaintenanceBlock(), isAllocationOverlapViolation(), readAssetOperationalConstraints(), truncateRecoveryForReadyAsset(), readClothingDetailModel() (+127 more)
+Nodes (141): AssetOperationalConstraints, createDisruptionsForThreatenedReservations(), CreatedMaintenanceBlock, createMaintenanceBlock(), isAllocationOverlapViolation(), readAssetOperationalConstraints(), truncateRecoveryForReadyAsset(), readClothingDetailModel() (+133 more)
 
 ### Community 13 - "new-reservation-sheet.tsx"
-Cohesion: 0.03
-Nodes (136): AdditionalGarment, AdditionalGarments(), additionalGarmentsReadiness(), GarmentStatus(), MAX_GARMENTS_PER_BOOKING, SelectedGarmentCard(), selectedVariantLabel(), variantPrice() (+128 more)
+Cohesion: 0.09
+Nodes (44): MAX_GARMENTS_PER_BOOKING, addIsoDays(), buildCancellationCustomerInput(), buildCustomerInput(), CustomerMode, ExactAvailabilityStatus(), Field(), FieldError() (+36 more)
 
 ### Community 14 - "reservations-page.tsx"
 Cohesion: 0.04
-Nodes (86): ReservationsRoute(), CustomerSuggestions(), ReservationRebookSource, usePaymentProof(), CONTINUABLE_STATUSES, ContinueReservation(), DeliveryCard(), DetailValue() (+78 more)
+Nodes (88): ReservationsRoute(), CustomerSuggestions(), ReservationRebookSource, isImage(), PaymentProof(), usePaymentProof(), CONTINUABLE_STATUSES, ContinueReservation() (+80 more)
 
 ### Community 15 - "reservations.quote.ts"
-Cohesion: 0.12
-Nodes (29): readReservationCatalogueQuoteSelection(), readReservationCatalogueSelection(), ReservationCatalogueQuoteSelectionRow, ReservationCatalogueSelectionRow, resolveReservationCatalogueQuoteSelection(), ResolveReservationCatalogueQuoteSelectionInput, resolveReservationCatalogueSelection(), ResolveReservationCatalogueSelectionInput (+21 more)
+Cohesion: 0.06
+Nodes (70): readReservationCatalogueQuoteSelection(), readReservationCatalogueSelection(), ReservationCatalogueQuoteSelectionRow, ReservationCatalogueSelectionRow, resolveReservationCatalogueQuoteSelection(), ResolveReservationCatalogueQuoteSelectionInput, resolveReservationCatalogueSelection(), ResolveReservationCatalogueSelectionInput (+62 more)
 
 ### Community 16 - "storefront-cms.service.ts"
 Cohesion: 0.12
-Nodes (28): syncBusinessContactFromStorefront(), appendStorefrontAudit(), findAcceptedStorefrontAssets(), findActiveProducts(), insertPolicyVersion(), PolicyRow, readCurrentPolicy(), ReadinessRow (+20 more)
+Nodes (30): onlinePaymentMethodReadySql(), PAYMENT_MATERIAL_CONTENT_TYPES, PaymentMaterialContentType, paymentMethodFileJoinsSql(), syncBusinessContactFromStorefront(), appendStorefrontAudit(), findAcceptedStorefrontAssets(), findActiveProducts() (+22 more)
 
-### Community 17 - "catalogue-import-route.test.ts"
-Cohesion: 0.19
-Nodes (9): adminUrl, asEnvelope(), BatchResult, clerk, countProductCode(), expectSafeError(), requireRow(), seedAcceptedImage() (+1 more)
+### Community 17 - "catalogue-archive-clothing-route.test.ts"
+Cohesion: 0.11
+Nodes (21): computeAvailability(), adminUrl, asEnvelope(), clerk, expectSafeError(), readArchiveState(), readArray(), readData() (+13 more)
 
-### Community 18 - "ref_testing_library_react"
+### Community 18 - "requireTestDatabaseUrl"
 Cohesion: 0.05
-Nodes (34): api, clerk, navigation, api, clerk, upload, api, clerk (+26 more)
+Nodes (59): apiRoot, layered, mountedFile(), parseFile(), shared, adminUrl, createWorkspace(), adminUrl (+51 more)
 
 ### Community 19 - "Button"
-Cohesion: 0.05
-Nodes (80): FittingsRoute(), actionLabel(), DetailValue(), FittingDetailsSheet(), InlineError(), ProductionActions(), SectionHeading(), toDrezivoApiError() (+72 more)
+Cohesion: 0.03
+Nodes (139): CustomersRoute(), FittingsRoute(), GlobalError(), ArchiveCustomerDialog(), ActivityValue(), ContactItem(), CustomerDetails(), CustomerDetailsSheet() (+131 more)
 
-### Community 20 - "fittings.observability.ts"
-Cohesion: 0.25
-Nodes (8): classifyFittingFailure(), counters, FittingFailureClass, FittingFailureMetric, recordFittingCommandFailure(), resetFittingFailureMetrics(), snapshotFittingFailureMetrics(), recordFittingBoundaryFailure()
+### Community 20 - "client.ts"
+Cohesion: 0.10
+Nodes (38): args, closePool(), withGlobalTransaction(), withOperatorGlobalTransaction(), withSystemGlobalTransaction(), AccountRow, claimOwnedTenant(), consumeTrial() (+30 more)
 
 ### Community 21 - "item-view.tsx"
-Cohesion: 0.08
-Nodes (46): PublicStorefrontContact, StorefrontHome(), metadata, PoliciesPage(), PolicySection, AvailabilityDrawer(), ContactToReserve(), About() (+38 more)
+Cohesion: 0.09
+Nodes (40): CatalogueCard, PublicStorefrontContact, StorefrontHome(), ContactToReserve(), About(), CategoryIndex(), EmptyCollection(), FittingBand() (+32 more)
 
-### Community 22 - "drezivo-api.ts"
-Cohesion: 0.06
-Nodes (66): countStaffVariantAvailableAssets(), readActiveBranchTimezone(), readStaffVariantCalendarAvailability(), StaffVariantCalendarDayRow, StaffVariantCalendarMetadataRow, StaffVariantCalendarReadModel, Request, getStaffReservationAvailabilityCheck() (+58 more)
+### Community 22 - "clothing-details-page.tsx"
+Cohesion: 0.05
+Nodes (71): ClothingDetailsRoute(), archiveSuccessMessage(), allocationLabel(), ClothingDetailsPage(), handlePublish(), DetailContent(), DetailErrorState(), DetailPair() (+63 more)
 
-### Community 23 - "runner.ts"
-Cohesion: 0.07
-Nodes (29): cleanupPayload, createFileObjectCleanupHandler(), enqueueReplacedFileObjectSetCleanup(), FileObjectCleanupPreparation, FileObjectCleanupTarget, markFileObjectDeleted(), prepareFileObjectCleanup(), replacedFileObjectSetCleanupCandidates() (+21 more)
+### Community 23 - "onboarding.repository.ts"
+Cohesion: 0.13
+Nodes (24): enqueueClerkOrganizationCleanup(), OwnerOnboardingContextDTO, PublicOnboarding, abandonOnboarding(), abandonOnboardingInTransaction(), AccountLifecycleRow, chooseOnboardingPlanInTransaction(), createOrResumeOnboardingInTransaction() (+16 more)
 
 ### Community 24 - "guest-booking.service.ts"
-Cohesion: 0.07
-Nodes (49): validateUploadedObject(), guestReceiptStorageKey(), IMAGE_VARIANT_PURPOSES, IMAGE_VARIANT_WIDTHS, ImageVariantPurpose, isGuestReceiptStorageKey(), STORAGE_FOLDER_BY_PURPOSE, SupportedUploadPurpose (+41 more)
+Cohesion: 0.08
+Nodes (43): validateUploadedObject(), guestReceiptStorageKey(), IMAGE_VARIANT_PURPOSES, IMAGE_VARIANT_WIDTHS, ImageVariantPurpose, isGuestReceiptStorageKey(), STORAGE_FOLDER_BY_PURPOSE, SupportedUploadPurpose (+35 more)
 
 ### Community 25 - "tenant-bootstrap.repository.ts"
 Cohesion: 0.09
@@ -809,97 +809,97 @@ Nodes (34): BootstrapTransactionContext, withBootstrapTransaction(), hasAccountA
 Cohesion: 0.07
 Nodes (29): 11. Reliability targets and falsification, 12. Operational readiness and remaining decisions, 13. Monorepo operations and scaffold boundary, 1. Architecture decision, 2.1 Monorepo workspace topology, 2. Domain boundaries and ownership, 3. Authentication, authorization, and tenant isolation, 4. API contract (+21 more)
 
-### Community 27 - "storefront-api.ts"
-Cohesion: 0.09
-Nodes (42): BookingPage(), metadata, MoneyBreakdown(), PaymentStep(), submit(), useCountdown(), BookingStatus(), ExitAttempt (+34 more)
+### Community 27 - "subscription-payment-reviewed.ts"
+Cohesion: 0.13
+Nodes (15): createEmailSender(), EmailMessage, EmailSender, FileEmailSender, ResendEmailSender, activateApprovedFreeUpgrade(), createSubscriptionPaymentReviewedHandler(), day() (+7 more)
 
 ### Community 28 - "web/package.json"
 Cohesion: 0.04
 Nodes (76): @fontsource-variable/caveat, @fontsource-variable/newsreader, @gsap/react, @testing-library/user-event, @types/three, @vitest/coverage-v8, dependencies, @drezivo/contracts@0.2.0 (+68 more)
 
-### Community 29 - "detail.ts"
-Cohesion: 0.07
-Nodes (43): Request, ReservationQuote, customerAddress, customerSocialMedia, FileObjectId, PaymentMethodId, PhysicalAssetId, ProductVariantId (+35 more)
+### Community 29 - "common/money.ts"
+Cohesion: 0.09
+Nodes (28): 0.1.0, Changelog, apiEnvelope(), successEnvelope(), ErrorEnvelope, ErrorField, ErrorObject, PaymentId (+20 more)
 
 ### Community 30 - "reservation-create.test.ts"
 Cohesion: 0.10
-Nodes (22): getStaffReservationQuote(), baseManilaDateMs, nextUsSpringForwardDate(), reservationTestDate(), reservationTestInstant(), adminUrl, clerk, createAtomicRequest() (+14 more)
+Nodes (21): getStaffReservationQuote(), baseManilaDateMs, nextUsSpringForwardDate(), reservationTestDate(), reservationTestInstant(), adminUrl, clerk, createAtomicRequest() (+13 more)
 
 ### Community 31 - "(marketing)/page.tsx"
-Cohesion: 0.12
-Nodes (17): 4. Customers table, LandingPage(), metadata, AtelierHero(), canUseWebGL(), markSceneReady(), AtelierScene, BeforeAfter() (+9 more)
+Cohesion: 0.13
+Nodes (18): 4. Customers table, LandingPage(), metadata, AtelierHero(), canUseWebGL(), markSceneReady(), motionAllowed(), AtelierScene (+10 more)
 
 ### Community 32 - "staff.ts"
 Cohesion: 0.04
-Nodes (78): Request, EditableVariantRow, CatalogueCategoryList, CatalogueCategoryStatus, CataloguePricingMode, ClothingImageFileIds, ClothingPricingInput, ClothingSizeInput (+70 more)
+Nodes (63): Request, CatalogueCategoryList, CatalogueCategoryStatus, CataloguePricingMode, ClothingImageFileIds, ClothingPricingInput, ClothingSizeInput, ClothingStyleCode (+55 more)
 
 ### Community 33 - "storefront.service.ts"
-Cohesion: 0.08
-Nodes (55): ImageVariantWidth, onlinePaymentMethodReadySql(), PAYMENT_MATERIAL_CONTENT_TYPES, PaymentMaterialContentType, paymentMethodFileJoinsSql(), readReadiness(), toDocument(), checkPublicCacheReferences() (+47 more)
+Cohesion: 0.07
+Nodes (56): ImageVariantWidth, toDocument(), readShopClosures(), checkPublicCacheReferences(), PublicCacheReferences, readStoreLiveState(), referencesRemainPublic(), StoreLiveState (+48 more)
 
 ### Community 34 - "cms.ts"
-Cohesion: 0.05
-Nodes (41): settings(), api, clerk, settings(), upload, CatalogueResponse, PublicAvailabilityQuery, contactPhone (+33 more)
+Cohesion: 0.07
+Nodes (32): facebookPage, facebookProfile, FieldRequirement, hasControlCharacter(), instagramProfile, MAX_FEATURED_PRODUCTS, optionalText(), plainText() (+24 more)
 
 ### Community 35 - "Historical setup checklist, superseded"
 Cohesion: 0.08
 Nodes (24): 10. Review and deploy the production Worker, 11. Verify production and monitor usage, 12. Roll back production routes, 1. Confirm the code and staging environment, 2. Check Cloudflare DNS, 3. Configure the staging application and API, 4. Configure the staging Worker, 5. Deploy the staging Worker (+16 more)
 
 ### Community 36 - "calendar-availability-page.tsx"
-Cohesion: 0.09
-Nodes (53): CalendarAvailabilityRoute(), addCalendarDays(), agendaPlacement, AVAILABILITY_WINDOW_DAYS, AvailabilityDay, availabilityStatusLabel(), buildAvailabilityDays(), calendarDayDifference() (+45 more)
+Cohesion: 0.07
+Nodes (63): CalendarAvailabilityRoute(), addCalendarDays(), agendaPlacement, AVAILABILITY_WINDOW_DAYS, AvailabilityDay, availabilityStatusLabel(), buildAvailabilityDays(), calendarDayDifference() (+55 more)
 
 ### Community 37 - "ref_child_process"
 Cohesion: 0.06
 Nodes (50): block(), changedFiles(), LESSONS_REL, main(), mtime(), block(), changedFiles(), LESSONS_REL (+42 more)
 
-### Community 38 - "onboarding-plan.tsx"
-Cohesion: 0.14
-Nodes (24): OnboardingPlanPage(), StatusCard(), BrandHeader(), formatPlanPrice(), InlineError(), LaunchPhase, LoadState, OnboardingPlan() (+16 more)
+### Community 38 - "ref_testing_library_react"
+Cohesion: 0.03
+Nodes (50): api, clerk, navigation, api, customer, api, clerk, api (+42 more)
 
 ### Community 39 - "fittings.finance.service.ts"
 Cohesion: 0.08
 Nodes (64): appendFittingFinanceAudit(), appendFittingRefundAudit(), attachAcceptedFittingReceipt(), createFittingFeePayment(), createFittingRefundInstruction(), FittingAllocationApplyCapacityRow, FittingFeeChargeRow, FittingPaymentMethodRow (+56 more)
 
 ### Community 40 - "cn"
-Cohesion: 0.03
-Nodes (114): nextConfig, metadata, Page(), Page(), SettingsLayout(), Page(), accessMessage(), daysUntil() (+106 more)
+Cohesion: 0.05
+Nodes (88): SettingsLayout(), Page(), accessMessage(), daysUntil(), inDays(), plural(), SubscribeContext, SubscribeRouting() (+80 more)
 
-### Community 41 - "worker.ts"
-Cohesion: 0.06
-Nodes (47): withSystemTenantTransaction(), sha256Hex(), CATALOGUE_BACKUP_EXPORT_EVENT, createCatalogueBackupExportHandler(), mediaPath(), readExportSnapshot(), sweepCatalogueBackupArtifactsForAllTenants(), FILE_IMAGE_VARIANTS_EVENT_TYPE (+39 more)
+### Community 41 - "runner.ts"
+Cohesion: 0.08
+Nodes (34): cleanupPayload, createFileObjectCleanupHandler(), FILE_OBJECT_CLEANUP_EVENT_TYPE, handleFileObjectCleanup, enqueueReplacedFileObjectSetCleanup(), FileObjectCleanupPreparation, FileObjectCleanupTarget, markFileObjectDeleted() (+26 more)
 
 ### Community 42 - "Membership"
-Cohesion: 0.18
-Nodes (14): Membership, 4. Tenancy, permissions and historical ownership, 4. Tenancy, permissions and historical ownership, Request-time actor and workspace resolution (TBF-031), 4. Tenancy, permissions and historical ownership, Request-time actor and workspace resolution (TBF-031), v2 rollout order, Backfill and validation (+6 more)
+Cohesion: 0.19
+Nodes (15): provider(), role(), Branch, 12. Entity dictionary, 2. Conventions, 8. SaaS billing, files and durable jobs, 12. Entity dictionary, 8. SaaS billing, files and durable jobs (+7 more)
 
 ### Community 43 - "Migrations"
-Cohesion: 0.15
-Nodes (13): 1. Expand, 2. Backfill, 3. Validate, 4. Switch, 5. Contract, Before running any migration against production, Lock budgets for large index and constraint changes, Migrations (+5 more)
+Cohesion: 0.17
+Nodes (12): 1. Expand, 2. Backfill, 3. Validate, 4. Switch, 5. Contract, Before running any migration against production, Lock budgets for large index and constraint changes, Migrations (+4 more)
 
 ### Community 44 - "fittings.mutation.service.ts"
-Cohesion: 0.08
-Nodes (61): ActiveFittingLineRow, appendFittingMutationAudit(), bumpFittingVersion(), chooseAvailableFittingAsset(), FittingAppointmentStatus, FittingCreateCustomerRow, FittingCreateSettingsRow, FittingCreateVariantRow (+53 more)
+Cohesion: 0.05
+Nodes (110): ActiveFittingLineRow, appendFittingCreateAudit(), appendFittingMutationAudit(), bumpFittingVersion(), chooseAvailableFittingAsset(), createFittingCustomer(), ensureFittingCapacitySlots(), FittingAppointmentStatus (+102 more)
 
 ### Community 45 - "settings.service.ts"
 Cohesion: 0.09
 Nodes (44): StaffContext, appendBranchSettingsAudit(), appendSettingsAudit(), BranchBusinessHoursRow, BranchClosureRow, createBranchClosure(), decodeBranchClosureCursor(), encodeBranchClosureCursor() (+36 more)
 
 ### Community 46 - "[slug]/layout.tsx"
-Cohesion: 0.13
-Nodes (23): M02 — Wire public storefront reads to the contracts, AvailabilityResult, ItemDetail, FittingsPage(), metadata, generateMetadata(), ItemPage(), Props (+15 more)
+Cohesion: 0.15
+Nodes (15): PublicCategory, Protected migration pipeline, Backend Phase BE-7: Fitting fee and finance integration, CatalogPage(), metadata, SearchParams, CatalogControls(), apply() (+7 more)
 
 ### Community 47 - "batch-import-page.tsx"
 Cohesion: 0.04
-Nodes (89): BatchImportClothingPage(), ActionFeedback, ActionFeedbackDialog(), BatchImportPage(), Category, DefaultsPanel(), EmptyState(), Field() (+81 more)
+Nodes (95): BatchImportClothingPage(), ActionFeedback, ActionFeedbackDialog(), BatchImportPage(), Category, DefaultsPanel(), EmptyState(), Field() (+87 more)
 
 ### Community 48 - "email-notifications.ts"
 Cohesion: 0.14
 Nodes (21): allOn(), ComposedEmail, EMAIL_EVENT_TYPE, emailNotifications, enqueueEmail(), formatLocal(), NOTIFICATION_PREFERENCES_ENFORCED, openSealedEmail() (+13 more)
 
 ### Community 49 - "booking-drawer.tsx"
-Cohesion: 0.07
-Nodes (49): CatalogueVariant, PublicDayState, Known gaps left as they are (outside this scope, recorded for follow-up), Milestone 9 — Fixes from the owner's walk-through, AvailabilityCalendar(), pickOnCalendar(), rangeProblem(), setPickup() (+41 more)
+Cohesion: 0.06
+Nodes (60): CatalogueVariant, PublicDayState, metadata, PoliciesPage(), PolicySection, AvailabilityCalendar(), pickOnCalendar(), rangeProblem() (+52 more)
 
 ### Community 50 - "fittings-phase5-lifecycle.test.ts"
 Cohesion: 0.31
@@ -921,21 +921,21 @@ Nodes (45): cancelMembershipInvitationController(), claimMembershipInvitationCon
 Cohesion: 0.19
 Nodes (7): body, CLERK_ORIGIN, display, metadata, clerkFrontendApiOrigin(), resolveStaffSiteOrigin(), StaffSiteEnvironment
 
-### Community 55 - "accept-invitation.tsx"
-Cohesion: 0.11
-Nodes (18): AcceptInvitationPage(), dynamic, AcceptInvitation(), ClerkInvitationStatus, delay(), InvitationState, isRetryable(), isTerminalInvitationFailure() (+10 more)
+### Community 55 - "catalogue-files.test.ts"
+Cohesion: 0.13
+Nodes (15): adminUrl, authorizeCatalogueFile(), createSubscription(), FakeStorage, PDF_PREFIX, PNG_PREFIX, readFile(), readProductImages() (+7 more)
 
 ### Community 56 - "marketing-content.ts"
-Cohesion: 0.08
-Nodes (30): READ_ONLY_ACCESS_DAYS, STOREFRONT_GRACE_DAYS, FAQ_JSON_LD, FaqPage(), groupId(), metadata, metadata, PricingPage() (+22 more)
+Cohesion: 0.09
+Nodes (26): READ_ONLY_ACCESS_DAYS, STOREFRONT_GRACE_DAYS, FAQ_JSON_LD, FaqPage(), groupId(), metadata, metadata, PrivacyPage() (+18 more)
 
 ### Community 57 - "edit-clothing-page.tsx"
 Cohesion: 0.03
-Nodes (106): EditClothingRoute(), NewClothingPage(), AddClothingPage(), CapturedGuideImage, ClothingSize, daysToMinutes(), EMPTY_MEASUREMENT_KINDS, EMPTY_MEASUREMENTS (+98 more)
+Nodes (96): EditClothingRoute(), NewClothingPage(), AddClothingPage(), CapturedGuideImage, ClothingSize, daysToMinutes(), EMPTY_MEASUREMENT_KINDS, EMPTY_MEASUREMENTS (+88 more)
 
 ### Community 58 - "clerk.adapter.ts"
 Cohesion: 0.05
-Nodes (39): ClerkInvitationDispatchMarker, ClerkInvitationDispatchOperation, clerkInvitationDispatchOperations, ClerkInvitationStatus, clerkInvitationStatuses, ClerkMembershipInput, ClerkOrganization, ClerkOrganizationMembership (+31 more)
+Nodes (41): ClerkInvitationDispatchMarker, ClerkInvitationDispatchOperation, clerkInvitationDispatchOperations, clerkInvitationDispatchSource, ClerkInvitationStatus, clerkInvitationStatuses, ClerkMembershipInput, ClerkOrganization (+33 more)
 
 ### Community 59 - "fitting-prototype-presentation.ts"
 Cohesion: 0.13
@@ -957,33 +957,33 @@ Nodes (44): 1. Product Page Architecture, 2. Customer Pages, 3. Business Pages, 
 Cohesion: 0.10
 Nodes (30): three, clamp01(), createAtelierScene(), createDressForm(), GOLD_DEEP, GOLD_LIGHT, Ribbon, RIBBONS (+22 more)
 
-### Community 64 - "subscription-payment-reviewed.ts"
-Cohesion: 0.14
-Nodes (14): createEmailSender(), EmailSender, FileEmailSender, ResendEmailSender, activateApprovedFreeUpgrade(), createSubscriptionPaymentReviewedHandler(), day(), payloadSchema (+6 more)
+### Community 64 - "shared/errors.ts"
+Cohesion: 0.03
+Nodes (157): express-serve-static-core, Request, requireStaffAuth(), requireVerifiedStaffAuth(), Bucket, rateLimit(), RateLimitOptions, commandHandler() (+149 more)
 
-### Community 65 - "fitting.ts"
-Cohesion: 0.07
-Nodes (34): auth, dashboardApi, fittingFixtureId, overview, reservationFixtureId, FittingId, boundedNames, customerPhone (+26 more)
+### Community 65 - "ref_zod"
+Cohesion: 0.05
+Nodes (67): decimalStringSchema, minorUnitsSchema, customerAddress, customerSocialMedia, CustomerId, FittingId, paginatedResponse(), PaginationRequest (+59 more)
 
 ### Community 66 - "(marketing)/layout.tsx"
-Cohesion: 0.12
-Nodes (27): gsap, lenis, MarketingLayout(), SPECULATION_RULES, MarketingMotion(), CSS_EASE_UI, EASE_DRAMA, EASE_REVEAL (+19 more)
+Cohesion: 0.09
+Nodes (28): gsap, lenis, MarketingLayout(), SPECULATION_RULES, MarketingMotion(), CSS_EASE_UI, EASE_DRAMA, EASE_REVEAL (+20 more)
 
 ### Community 67 - "Drezivo Data Processing Addendum"
 Cohesion: 0.17
 Nodes (12): 10. Priority and governing law, 1. Parties and roles, 2. Processing instructions, 3. Processing details, 4. Confidentiality and security, 5. Personnel and subprocessors, 6. Assistance and data-subject requests, 7. Personal data incidents (+4 more)
 
-### Community 68 - "app.ts"
-Cohesion: 0.04
-Nodes (68): Security, Security, createApp(), mapJsonBodyError(), pinoHttp, clerkContext, allowedHeaders, allowedHeaderSet (+60 more)
+### Community 68 - "ref_vitest"
+Cohesion: 0.03
+Nodes (72): Security, Security, AppOptions, createApp(), mapJsonBodyError(), pinoHttp, clerkContext, allowedHeaders (+64 more)
 
 ### Community 69 - "payment-methods.service.ts"
-Cohesion: 0.08
-Nodes (57): idempotencyKeyOf(), assertPlanFeatureEnabled(), assertFileObjectCleanupProducerEnabled(), enqueueDetachedFileObjectCleanup(), enqueueFileObjectCleanupCandidates(), enqueueReplacedFileObjectCleanup(), isPaymentMaterialContentType(), archivePaymentMethodController() (+49 more)
+Cohesion: 0.09
+Nodes (56): idempotencyKeyOf(), assertPlanFeatureEnabled(), assertFileObjectCleanupProducerEnabled(), enqueueDetachedFileObjectCleanup(), enqueueFileObjectCleanupCandidates(), enqueueReplacedFileObjectCleanup(), isPaymentMaterialContentType(), archivePaymentMethodController() (+48 more)
 
 ### Community 70 - "operations.repository.ts"
-Cohesion: 0.14
-Nodes (17): CalendarEventRow, ClothingAvailabilityTimelineAgendaRow, ClothingAvailabilityTimelineAssetRow, ClothingAvailabilityTimelineCursor, ClothingAvailabilityTimelineFacets, ClothingAvailabilityTimelinePage, ClothingAvailabilityTimelineWindow, DashboardFittingSummaryRow (+9 more)
+Cohesion: 0.09
+Nodes (38): getClothingAvailabilityTimelineController(), getDashboardFittingSummaryController(), getOperationalCalendarController(), requireContext(), CalendarEventRow, ClothingAvailabilityTimelineAgendaRow, ClothingAvailabilityTimelineAssetRow, ClothingAvailabilityTimelineCursor (+30 more)
 
 ### Community 71 - "billing.service.ts"
 Cohesion: 0.16
@@ -993,29 +993,29 @@ Nodes (22): PAST_DUE_GRACE_DURATION_DAYS, SUBSCRIPTION_LIFECYCLE_SWEEP_ENABLED, 
 Cohesion: 0.05
 Nodes (40): 10. Staff availability APIs, 11. Expired holds and availability, 12. Policy snapshot behavior, 13. Existing workspace backfill migration, 14. Bootstrap changes, 15. Calendar navigation fix, 16. Reservation-sheet UI changes, 17. Tests / validation completed during implementation (+32 more)
 
-### Community 73 - "client.ts"
-Cohesion: 0.06
-Nodes (66): args, closePool(), withGlobalTransaction(), withOperatorGlobalTransaction(), withSystemGlobalTransaction(), AccountRow, claimOwnedTenant(), consumeTrial() (+58 more)
+### Community 73 - "customers.controller.ts"
+Cohesion: 0.19
+Nodes (19): archiveCustomerController(), getCustomerDetailController(), getCustomerSummaryController(), listCustomerFittingsController(), listCustomerReservationsController(), listCustomersController(), requireCustomerContext(), requireCustomerMutationContext() (+11 more)
 
 ### Community 74 - "Drezivo Product Requirements Document"
 Cohesion: 0.05
 Nodes (40): 1. Recommendation, 2. Competitive landscape, 3. Philippine context and clothing-specific evidence, 4. Findings in the supplied PRD and screens, 5. Positioning and release strategy, 6. Pricing and unit economics, 7. Validation plan before general availability, 8. Research limits and next decisions (+32 more)
 
 ### Community 75 - "operator-plan-change.service.ts"
-Cohesion: 0.19
-Nodes (13): updateSubscriptionPlan(), assertOperatorPlanChangeEligible(), changeTenantPlan(), Eligibility, OperatorPlanChangeInput, OperatorPlanChangeResult, operatorPlanReplayStatus(), operatorPlanRequestFingerprint() (+5 more)
+Cohesion: 0.09
+Nodes (22): M02 — Wire public storefront reads to the contracts, AvailabilityResult, PublicStorefront, BookingPage(), metadata, BookingStatus(), FooterWordmark(), StoreTransition() (+14 more)
 
 ### Community 76 - "membership-invitation-claim.service.ts"
-Cohesion: 0.06
-Nodes (39): withSystemTenantResolutionTransaction(), ClerkServerAdapter, acceptClaimInvitation(), appendClaimAudit(), ClaimInvitationRow, ClaimMembershipRow, ClaimTenantRow, expireClaimInvitation() (+31 more)
+Cohesion: 0.07
+Nodes (34): ClerkServerAdapter, acceptClaimInvitation(), appendClaimAudit(), ClaimInvitationRow, ClaimMembershipRow, ClaimTenantRow, expireClaimInvitation(), findClaimMembership() (+26 more)
 
 ### Community 77 - "dependencies"
 Cohesion: 0.10
 Nodes (21): dependencies, @aws-sdk/client-s3@^3.1142.0, @aws-sdk/s3-request-presigner@^3.1142.0, @clerk/express@^1.3.0, @drezivo/contracts@0.2.0, drizzle-orm@^0.44.0, express@^5.0.0, fflate@^0.8.3 (+13 more)
 
-### Community 78 - "edit-clothing-page.test.tsx"
+### Community 78 - "integration/dashboard-overview.test.ts"
 Cohesion: 0.14
-Nodes (10): NotFound(), NotFoundBackButton(), api, clerk, detail, navigation, navigation, generateIdempotencyKey() (+2 more)
+Nodes (12): Request, DASHBOARD_OVERVIEW_SQL, adminUrl, clerk, DashboardSeed, insertCurrentMonthConfirmedItem(), insertExpectedSalesReservation(), insertFitting() (+4 more)
 
 ### Community 79 - "steps"
 Cohesion: 0.10
@@ -1030,7 +1030,7 @@ Cohesion: 0.06
 Nodes (37): if, name, runs-on, steps, concurrency, cancel-in-progress, group, env (+29 more)
 
 ### Community 82 - "Operating Model.md"
-Cohesion: 0.05
+Cohesion: 0.04
 Nodes (39): Cache invalidation, Cloudflare media Worker, Deploy and verify, Public image request, Routes and secrets, If rollout or cleanup fails, Inspect, retry, or hold a cleanup, Production gate (+31 more)
 
 ### Community 83 - "web/.github/workflows/ci.yml"
@@ -1041,21 +1041,21 @@ Nodes (37): if, name, runs-on, steps, concurrency, cancel-in-progress, group, en
 Cohesion: 0.11
 Nodes (22): ActorTenantResolutionContext, toWorkspaceList(), toWorkspaceSummary(), BranchRow, Cursor, decodeCursor(), effectiveStatus(), encodeCursor() (+14 more)
 
-### Community 85 - "capture-photo-file.test.ts"
-Cohesion: 0.17
-Nodes (12): ascii(), CapturedPhotoFile, capturePhotoFile(), describeOtherFormat(), detectPhotoContentType(), PhotoContentType, UnsupportedPhotoTypeError, AVIF (+4 more)
+### Community 85 - "internal-media.routes.ts"
+Cohesion: 0.13
+Nodes (14): cacheGateLimit, cacheReferences, internalMediaRouter, publicGrantParams, slug, widthQuery, mocks, issuePreviewToken() (+6 more)
 
 ### Community 86 - "reservations.command.service.ts"
 Cohesion: 0.13
 Nodes (34): appendExpiredReservationAuditEvents(), appendExpiredReservationOutboxEvents(), chooseAvailableLockedAsset(), CreatedReservationGraphRow, createReservationCustomer(), createReservationGraph(), ExpiredReservationHoldRow, fillReservationCustomerAddress() (+26 more)
 
 ### Community 87 - "calendar.ts"
-Cohesion: 0.10
-Nodes (18): PhysicalAssetReadiness, branchIdPattern, documentRoute, guestRoute, MediaUrl, previewRoute, publicRoute, relativeStaffRoute (+10 more)
+Cohesion: 0.13
+Nodes (16): Request, PageMeta, CentralPaymentsResponse, clothingAvailabilityTimelineBoundary, clothingAvailabilityTimelineCategoryFacet, ClothingAvailabilityTimelineQuery, ClothingAvailabilityTimelineRow, OPERATIONAL_CALENDAR_MAX_WINDOW_DAYS (+8 more)
 
 ### Community 88 - "clerk.routes.ts"
-Cohesion: 0.15
-Nodes (20): finalizeOnResponse(), handle(), IdempotencyScope, idempotent(), createClerkWebhookController(), handleClerkRawBodyError(), requireClerkJsonContentType(), ClerkWebhookRouterDependencies (+12 more)
+Cohesion: 0.12
+Nodes (26): finalizeOnResponse(), handle(), IdempotencyScope, idempotent(), acceptAccountTermsController(), getAccountTermsAcceptance(), insertAccountTermsAcceptance(), lockAccountForTermsAcceptance() (+18 more)
 
 ### Community 89 - "steps"
 Cohesion: 0.07
@@ -1073,21 +1073,21 @@ Nodes (14): 10. Mandatory SQL invariants beyond DBML, 11. Falsification checklis
 Cohesion: 0.10
 Nodes (13): parseCorsAllowedOrigins(), strictBooleanEnv(), envSchema, loadConfig(), parseConfig(), withObjectStorageCompatibility(), baseEnvironment, issuePaths() (+5 more)
 
-### Community 93 - "seed-local-clothing.ts"
-Cohesion: 0.28
-Nodes (13): buildLocalClothingRequest(), canRunLocalClothingSeed(), isLoopbackPostgresUrl(), LOCAL_CLOTHING_SEED, LocalClothingSeedItem, LocalSeedArguments, parseLocalSeedArguments(), getEffectiveTenantStatus() (+5 more)
+### Community 93 - "customers.routes.ts"
+Cohesion: 0.16
+Nodes (16): express-serve-static-core, requireCustomerIdempotencyKey(), requireCustomerReadPermission(), requireCustomerWritePermission(), validateCustomerArchive(), validateCustomerArchiveRequest(), validateCustomerEditRequest(), validateCustomerHistoryQuery() (+8 more)
 
-### Community 94 - "client.ts"
+### Community 94 - "pg"
 Cohesion: 0.03
-Nodes (111): apiRoot, layered, mountedFile(), parseFile(), shared, getCatalogueCategories(), getCatalogueClothingList(), adminUrl (+103 more)
+Nodes (76): mocks, adminUrl, idOf(), Seed, seedFutureFitting(), withAdmin(), adminUrl, clerk (+68 more)
 
 ### Community 95 - "Implementation Checklist"
 Cohesion: 0.06
 Nodes (33): API Contract, Architecture Contract, Availability and transactions, Data conventions, Definition of Done, Excluded, Files and privacy, Implementation Checklist (+25 more)
 
 ### Community 96 - "members.service.ts"
-Cohesion: 0.17
-Nodes (19): emptyBody, listTenantMembersController(), memberTargetParams, removeTenantMemberController(), ActiveTenantMemberRow, insertMemberRemovalAudit(), insertMemberRemovalOutbox(), listActiveTenantMembers() (+11 more)
+Cohesion: 0.07
+Nodes (46): FittingCreateCommandResponse, FittingPaymentVerifyCommandResponse, FittingActionCommandResponse, FittingGarmentPlanCommandResponse, FittingNoteCommandResponse, emptyBody, listTenantMembersController(), memberTargetParams (+38 more)
 
 ### Community 97 - "Drezivo — Logical Database Specification"
 Cohesion: 0.12
@@ -1097,17 +1097,17 @@ Nodes (16): 10. Mandatory SQL invariants beyond DBML, 11. Falsification checklis
 Cohesion: 0.12
 Nodes (16): Allocation release rules, Appointment lifecycle, Atomic creation and reschedule, BE-0 implementation consequence, Branch fitting configuration, Capacity and concurrency model, Cross-product rollout, Explicit first-slice non-goals (+8 more)
 
-### Community 99 - "schema/finance.ts"
-Cohesion: 0.12
-Nodes (15): allocationDirectionEnum, charge, chargeKindEnum, depositEntry, depositEntryKindEnum, evidenceStatusEnum, payment, paymentAllocation (+7 more)
+### Community 99 - "customers.service.ts"
+Cohesion: 0.24
+Nodes (17): appendCustomerAuditEvent(), archiveCustomerProfile(), readCustomerDetailModel(), readCustomerForMutation(), updateCustomerProfile(), archiveCustomer(), assertCustomerMutationContext(), assertFreshCustomerTimestamp() (+9 more)
 
 ### Community 100 - "Rental Day Counting Alignment Implementation Plan"
 Cohesion: 0.06
 Nodes (33): 10. Phase 4 — Reservation and availability backend cutover, 11. Phase 5 — Staff reservation UI, 12. Phase 6 — Clothing configuration UI, 13. Phase 7 — Public storefront checkout, 14. Phase 8 — Calendar, dashboard, notifications, and downstream projections, 15. Phase 9 — Test matrix, 16. Phase 10 — Data and release safety, 17. Files/modules expected to change if verified (+25 more)
 
-### Community 101 - "checkout-rules.ts"
-Cohesion: 0.21
-Nodes (14): assertCheckoutRules(), assertRequirement(), assertShopOpenForHandover(), closedMessage(), handoverDates(), localParts(), minutesOfDay(), closedReason (+6 more)
+### Community 101 - "worker.ts"
+Cohesion: 0.06
+Nodes (45): withSystemTenantTransaction(), sha256Hex(), CATALOGUE_BACKUP_EXPORT_EVENT, createCatalogueBackupExportHandler(), mediaPath(), readExportSnapshot(), sweepCatalogueBackupArtifactsForAllTenants(), FILE_IMAGE_VARIANTS_EVENT_TYPE (+37 more)
 
 ### Community 102 - "Drezivo — Market Research and Product Review"
 Cohesion: 0.10
@@ -1122,16 +1122,16 @@ Cohesion: 0.10
 Nodes (24): cursorPredicate(), decodeListCursor(), encodeListCursor(), escapeLikePattern(), listReservationsReadModel(), listStaffReservationPaymentMethodOptions(), orderByClause(), readReservationDetailModel() (+16 more)
 
 ### Community 105 - "fittings.command.service.ts"
-Cohesion: 0.26
-Nodes (14): appendFittingCreateAudit(), createFittingCustomer(), readFittingCustomerForCreate(), assertThirtyMinuteBranchGrid(), createStaffFittingCommand(), finalizeKnownFailure(), FittingCreateCommandResponse, isAssetOverlapViolation() (+6 more)
+Cohesion: 0.15
+Nodes (19): allowedActions(), assertFittingReadContext(), GarmentJson, getFittingDetail(), getFittingIntakeOptions(), getFittingList(), getFittingSettings(), mapGarmentsWithImages() (+11 more)
 
 ### Community 106 - "Tenancy, Onboarding, Clerk, Memberships, and Billing Foundation"
 Cohesion: 0.07
 Nodes (28): 2026-09-16, Acceptance and access removal, Catalogue sizing mode, Create-only organization onboarding, Current plan catalog, Decided boundaries, Decision history, Implementation sequence and evidence (+20 more)
 
-### Community 107 - "customers.service.ts"
-Cohesion: 0.05
-Nodes (74): archiveCustomerController(), getCustomerDetailController(), getCustomerSummaryController(), listCustomerFittingsController(), listCustomerReservationsController(), listCustomersController(), requireCustomerContext(), requireCustomerMutationContext() (+66 more)
+### Community 107 - "customers.repository.ts"
+Cohesion: 0.12
+Nodes (22): CustomerDetailReadRow, CustomerFittingHistoryReadRow, CustomerHistoryReadPage, customerIsReadable(), CustomerListCursor, CustomerListReadPage, CustomerListReadRow, CustomerMutationRow (+14 more)
 
 ### Community 108 - "clerk.schemas.ts"
 Cohesion: 0.11
@@ -1142,16 +1142,16 @@ Cohesion: 0.07
 Nodes (29): 10. Non-Functional Requirements, 11. Success Metrics, 12. Assumptions & Open Questions, 13. Appendix — Reference Screens Provided, 1.1 What is Rentivo?, 1.2 Guiding principle, 1.3 The three surfaces, 1. Overview (+21 more)
 
 ### Community 110 - "plan-showcase.tsx"
-Cohesion: 0.26
-Nodes (12): LABELS, TapeMeasure(), tickLength(), TICKS, Features(), PAY_WITH, PlanCards(), PlanShowcase() (+4 more)
+Cohesion: 0.19
+Nodes (15): metadata, PricingPage(), LABELS, TapeMeasure(), tickLength(), TICKS, Features(), PAY_WITH (+7 more)
 
 ### Community 111 - "catalogue-backup.service.ts"
 Cohesion: 0.12
 Nodes (27): ascii(), assertUnique(), BackupManifest, BackupRows, createCatalogueBackup(), CSV_FILES, CSV_HEADERS, csvCell() (+19 more)
 
-### Community 112 - "ValidationError"
-Cohesion: 0.04
-Nodes (144): archiveClothingController(), changeClothingSizingModeController(), createAssetMaintenanceBlockController(), createCatalogueCategoryController(), createClothingController(), createClothingVariantController(), createPhysicalAssetController(), getCatalogueClothingDetailController() (+136 more)
+### Community 112 - "drezivo-api.ts"
+Cohesion: 0.06
+Nodes (66): countStaffVariantAvailableAssets(), readActiveBranchTimezone(), readStaffVariantCalendarAvailability(), StaffVariantCalendarDayRow, StaffVariantCalendarMetadataRow, StaffVariantCalendarReadModel, Request, getStaffReservationAvailabilityCheck() (+58 more)
 
 ### Community 113 - "build"
 Cohesion: 0.07
@@ -1166,12 +1166,12 @@ Cohesion: 0.10
 Nodes (36): withActorTenantResolutionTransaction(), AccessRow, appendBillingAuditEvent(), BillingSubscriptionRow, insertPendingSubscriptionPayment(), isAcceptedPaymentProof(), listActivePlatformPaymentMethods(), listSubscriptionPayments() (+28 more)
 
 ### Community 116 - "fittings.repository.ts"
-Cohesion: 0.22
-Nodes (14): baseSelect(), cursorPredicate(), decodeCursor(), encodeCursor(), escapeLikePattern(), FittingDetailReadRow, FittingIntakeCustomerRow, FittingListCursor (+6 more)
+Cohesion: 0.21
+Nodes (18): addCalendarDays(), addIsoDays(), availabilityLabel(), availabilityWindow(), formatCalendarDate(), formatDateRanges(), formatIsoForNotice(), isSameCalendarDay() (+10 more)
 
-### Community 117 - "fittings.routes.ts"
-Cohesion: 0.05
-Nodes (62): bodyValidator(), express-serve-static-core, queryValidator(), Request, requireFittingConfigurationOwner(), requireFittingIdempotencyKey(), requireFittingOperationalPermission(), requireFittingPaymentVerificationPermission() (+54 more)
+### Community 117 - "Reservations V1 End-to-End Checklist"
+Cohesion: 0.14
+Nodes (16): paid(), trial(), PaymentReceiptSubmitRequest, Deferred from Reservations V1, How to use this checklist, Non-negotiable outcomes, Phase 0: Contract and lifecycle preparation, Phase 1: Reservation read model (+8 more)
 
 ### Community 118 - "dependencies"
 Cohesion: 0.07
@@ -1181,9 +1181,9 @@ Nodes (28): dependencies, class-variance-authority@^0.7.1, @clerk/nextjs@^6.12.0
 Cohesion: 0.07
 Nodes (27): compilerOptions, allowJs, allowSyntheticDefaultImports, checkJs, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, incremental (+19 more)
 
-### Community 120 - "plan"
-Cohesion: 0.19
-Nodes (15): provider(), role(), Branch, 12. Entity dictionary, 2. Conventions, 8. SaaS billing, files and durable jobs, 12. Entity dictionary, 8. SaaS billing, files and durable jobs (+7 more)
+### Community 120 - "ref_react"
+Cohesion: 0.04
+Nodes (97): Page(), Page(), CatalogPlan, formatPrice(), FreeOwnerActions(), longDate(), planSummary(), PlanUpgradeProvider() (+89 more)
 
 ### Community 121 - "Drezivo API"
 Cohesion: 0.07
@@ -1206,12 +1206,12 @@ Cohesion: 0.18
 Nodes (15): account, accountTermsAcceptance, auditEvent, operatorCommand, operatorCommandStatusEnum, supportGrant, bootstrapIdempotencyRecord, globalAuditEvent (+7 more)
 
 ### Community 126 - "HIGH (P0) — owner workspace transactional core"
-Cohesion: 0.20
-Nodes (10): H03 — Integration-test harness against real PostgreSQL, H04 — Actor context and membership enforcement, H05 — Files and object storage module, H06 — Catalogue and physical asset management, H07 — Operational availability blocks, H09 — Reservations core: shared allocator and staff booking, H10 — Reservation lifecycle actions, H11 — Payments and money workflow (+2 more)
+Cohesion: 0.11
+Nodes (28): ItemDetail, FittingsPage(), metadata, generateMetadata(), ItemPage(), Props, dynamic, generateMetadata() (+20 more)
 
-### Community 127 - "ref_zod"
-Cohesion: 0.06
-Nodes (54): IDEMPOTENCY_KEY_HEADER, PaymentId, PaymentReceiptId, ReservationId, currencyCode, fromMoneyMinor(), MoneyAmount, moneyString (+46 more)
+### Community 127 - "handlers/file-image-variants.ts"
+Cohesion: 0.16
+Nodes (10): ImageVariantSourceRow, readAcceptedImageVariantSource(), imageVariantStorageKey(), createFileImageVariantsHandler(), handleFileImageVariants, ImageTransformer, payloadSchema, readBoundedObject() (+2 more)
 
 ### Community 128 - "Drezivo — Technical Requirements Document"
 Cohesion: 0.07
@@ -1222,20 +1222,20 @@ Cohesion: 0.08
 Nodes (24): compilerOptions, allowJs, esModuleInterop, forceConsistentCasingInFileNames, incremental, isolatedModules, jsx, lib (+16 more)
 
 ### Community 130 - "Decision Register.md"
-Cohesion: 0.05
-Nodes (33): Narrow operator plan change, Operator console audit projection, 0002. Drizzle and node-postgres, Consequences, Context, Decision, 0010. Storefront CMS, guest reservation requests, and public fitting requests, Consequences (+25 more)
+Cohesion: 0.06
+Nodes (29): Narrow operator plan change, Operator console audit projection, 0010. Storefront CMS, guest reservation requests, and public fitting requests, Consequences, Context, 0013. Standard plan pilot capacity, Consequences, Context (+21 more)
 
-### Community 131 - "tenancy.ts"
-Cohesion: 0.18
-Nodes (11): membershipInvitation, membershipInvitationStatusEnum, branchClosure, branchMembership, membership, membershipRoleEnum, membershipStatusEnum, tenant (+3 more)
+### Community 131 - "fittings-page.test.tsx"
+Cohesion: 0.13
+Nodes (13): api, clerk, confirmedDetail, detail, entitlements, installDefaults(), listItem, navigation (+5 more)
 
 ### Community 132 - "compilerOptions"
 Cohesion: 0.08
 Nodes (23): compilerOptions, declaration, esModuleInterop, exactOptionalPropertyTypes, forceConsistentCasingInFileNames, isolatedModules, lib, module (+15 more)
 
 ### Community 133 - "post-auth-resolver.tsx"
-Cohesion: 0.26
-Nodes (9): AuthResolvePage(), AuthBrand(), PostAuthResolver(), ResolveState, toDrezivoApiError(), WorkspaceOpening(), clerk, resolver (+1 more)
+Cohesion: 0.27
+Nodes (15): PendingHoldGuard(), RESERVATIONS_CHANGED_EVENT, claimHoldOwner(), clearPendingHold(), draftKey(), isHoldOwned(), notify(), PENDING_HOLD_EVENT (+7 more)
 
 ### Community 134 - "API Security Review 2026-09-23"
 Cohesion: 0.08
@@ -1267,11 +1267,11 @@ Nodes (26): description, devDependencies, eslint@^10.11.0, @playwright/test@^1.6
 
 ### Community 141 - "calendar-schedule-page.tsx"
 Cohesion: 0.06
-Nodes (81): CalendarPage(), activityTone, PhoneDayAgenda(), PhoneWeekStrip(), useHorizontalSwipe(), addCalendarDays(), addCalendarMonths(), CALENDAR_HOUR_HEIGHT (+73 more)
+Nodes (80): CalendarPage(), activityTone, PhoneDayAgenda(), PhoneWeekStrip(), useHorizontalSwipe(), addCalendarDays(), addCalendarMonths(), CALENDAR_HOUR_HEIGHT (+72 more)
 
-### Community 142 - "fittings-page.test.tsx"
-Cohesion: 0.12
-Nodes (14): api, clerk, confirmedDetail, detail, entitlements, installDefaults(), listItem, navigation (+6 more)
+### Community 142 - "lib/theme.ts"
+Cohesion: 0.26
+Nodes (12): applyTheme(), DARK_QUERY, THEME_BOOT_SCRIPT, THEME_STORAGE_KEY, darkMedia(), isPreference(), readPreference(), ResolvedTheme (+4 more)
 
 ### Community 143 - "schema/billing.ts"
 Cohesion: 0.14
@@ -1297,13 +1297,13 @@ Nodes (33): Accessibility (non-negotiable), Component Framework, Design Principl
 Cohesion: 0.06
 Nodes (43): description, devDependencies, @commitlint/cli@^21.2.3, @commitlint/config-conventional@^21.2.2, drizzle-kit@^0.31.11, eslint@^10.11.0, @eslint/js@^10.0.1, husky@^9.1.6 (+35 more)
 
-### Community 149 - "shared/errors.ts"
-Cohesion: 0.04
-Nodes (109): config, EmailMessage, boundStoredObjectBody(), ReadAuthorization, StoredObjectMetadata, StoredObjectRead, UploadAuthorization, UploadedObjectMetadata (+101 more)
+### Community 149 - "internal-operator.routes.ts"
+Cohesion: 0.08
+Nodes (37): updateSubscriptionPlan(), LegacyQr, migratePlatformQrs(), sha(), platformQrMime(), PlatformQrRecord, readPlatformQrBytes(), createInternalOperatorRouter() (+29 more)
 
-### Community 150 - "membership-invitations.dispatcher.ts"
-Cohesion: 0.21
-Nodes (15): clerkInvitationDispatchSource, ClerkOrganizationInvitation, createMembershipInvitationDispatchHandler(), decryptForProvider(), defaultDependencies, dispatchInvitation(), dispatchPayload, handleMembershipInvitationDispatch (+7 more)
+### Community 150 - "checkout-rules.ts"
+Cohesion: 0.28
+Nodes (11): assertCheckoutRules(), assertRequirement(), assertShopOpenForHandover(), closedMessage(), handoverDates(), localParts(), minutesOfDay(), closedReason (+3 more)
 
 ### Community 151 - "Phase 2 — Backend Endpoints and Contracts"
 Cohesion: 0.15
@@ -1314,36 +1314,36 @@ Cohesion: 0.19
 Nodes (10): adminUrl, createCommittedFitting(), FittingIds, insertPendingFitting(), PERIOD_A, PERIOD_ADJACENT, PERIOD_OVERLAP, requireId() (+2 more)
 
 ### Community 153 - "error"
-Cohesion: 0.18
-Nodes (11): attention(), fail(), upload, Basic Callout, Callouts Reference, Custom Callouts (CSS), Foldable Callouts, Nested Callouts (+3 more)
+Cohesion: 0.12
+Nodes (17): attention(), fail(), upload, Supported Callout Types, Supported Callout Types, API (`api`), API Response Envelope and Consumer Update, Backend changes (+9 more)
 
 ### Community 154 - "Clothing Rental SaaS — Customer Public Storefront Pages.md"
 Cohesion: 0.10
 Nodes (20): 12. V1 Customer Public Pages, 13. Important Product Boundary, 14. North Star, 1. Customer-Facing Architecture, 6. Reservation Checkout, 8. Customer Journey, 9. Information Relationship Between Pages, Clothing Rental SaaS — Customer Public Storefront Pages (+12 more)
 
-### Community 155 - "Obsidian Flavored Markdown Skill"
-Cohesion: 0.14
-Nodes (14): Callouts, Comments, Complete Example, Diagrams (Mermaid), Embeds, Footnotes, Internal Links (Wikilinks), Math (LaTeX) (+6 more)
+### Community 155 - "clerk-organization-cleanup.ts"
+Cohesion: 0.23
+Nodes (10): claimCleanupJobs(), cleanupAbandonedClerkOrganizations(), CleanupJob, CleanupSafety, loadCleanupSafety(), markDead(), processCleanupJob(), retryOrDie() (+2 more)
 
 ### Community 156 - "OnboardingEntry"
-Cohesion: 0.16
-Nodes (11): OnboardingPage(), ExitOnboardingDialog(), handleExit(), LoadingState(), OnboardingEntry(), OnboardingFrame(), api, clerk (+3 more)
+Cohesion: 0.13
+Nodes (18): file, fileLifecycleEnum, filePurposeEnum, reservationExpirySchedule, custodyEvent, custodyEventKindEnum, disruption, disruptionStatusEnum (+10 more)
 
 ### Community 157 - "storefront-guest-booking.test.ts"
-Cohesion: 0.08
-Nodes (28): freeWorkspace(), createTestOwnerAccount(), createStorefrontAsset(), createStorefrontWorkspace(), FRONT_DESK_PERMISSIONS, OWNER_PERMISSIONS, adminUrl, clerk (+20 more)
+Cohesion: 0.13
+Nodes (21): expiry(), FILE_GRANT_SHAPE, FILE_MEDIA_GRANT_TTL_SECONDS, issueFileMediaGrant(), issuePreviewMediaSession(), PREVIEW_MEDIA_SESSION_TTL_SECONDS, PREVIEW_SESSION_SHAPE, PreviewMediaSession (+13 more)
 
-### Community 158 - "lib/theme.ts"
-Cohesion: 0.26
-Nodes (12): applyTheme(), DARK_QUERY, THEME_BOOT_SCRIPT, THEME_STORAGE_KEY, darkMedia(), isPreference(), readPreference(), ResolvedTheme (+4 more)
+### Community 158 - "catalogue-add-clothing-route.test.ts"
+Cohesion: 0.19
+Nodes (8): adminUrl, asEnvelope(), clerk, countProductCode(), expectSafeError(), requireRow(), seedAcceptedImage(), seedRouteTenant()
 
-### Community 159 - "payment-method-settings-page.tsx"
-Cohesion: 0.05
-Nodes (71): Page(), CatalogPlan, Load, MethodDetails(), payablePlanCode(), PaymentForm(), submit(), PaymentHistory() (+63 more)
+### Community 159 - "FileObjectId"
+Cohesion: 0.07
+Nodes (31): Request, MeasurementUnit, BatchCreateClothingRequest, BatchResponse, BatchUploadAuthorizationRequest, BatchUploadFinalizeRequest, ClothingPhotoExtractResponse, uniqueKeys() (+23 more)
 
 ### Community 160 - "clothing-availability-timeline.test.ts"
-Cohesion: 0.18
-Nodes (9): adminUrl, createFittingAllocation(), createReservationAllocation(), createReservationDependencies(), requireId(), seedActiveAssets(), seedTimelineFixture(), WINDOW (+1 more)
+Cohesion: 0.13
+Nodes (5): isCI, expectedSalesFor(), fixedOverview, hasRealStorageState, mockOverview()
 
 ### Community 161 - "members-settings-page.test.tsx"
 Cohesion: 0.18
@@ -1366,8 +1366,8 @@ Cohesion: 0.11
 Nodes (18): 1. Branching model, 2. Commit messages — Conventional Commits 1.0.0, 3. Before you push, 4. Pull requests, 5. Secrets, 6. Releases, 7. Environment variables, 8. Repo specifics — api (+10 more)
 
 ### Community 166 - "catalogue.read.repository.ts"
-Cohesion: 0.14
-Nodes (19): ClothingDetailAllocationRow, ClothingDetailAssetRow, ClothingDetailImageRow, ClothingDetailProductRow, ClothingDetailReadModel, ClothingDetailVariantRow, ClothingListReadPage, ClothingListReadRow (+11 more)
+Cohesion: 0.15
+Nodes (18): ClothingDetailAllocationRow, ClothingDetailAssetRow, ClothingDetailImageRow, ClothingDetailProductRow, ClothingDetailReadModel, ClothingDetailVariantRow, ClothingListReadPage, ClothingListReadRow (+10 more)
 
 ### Community 167 - "R2 Image Replacement Cleanup Checklist.md"
 Cohesion: 0.12
@@ -1382,8 +1382,8 @@ Cohesion: 0.33
 Nodes (6): Calendar visibility rules, Evidence boundary before implementation, Goal, Non-negotiable rules, Rental Calendar End-to-End Implementation Checklist, Source-of-truth map
 
 ### Community 170 - "ids.ts"
-Cohesion: 0.05
-Nodes (45): Request, api, clerk, firstCustomer, installDefaults(), page(), secondCustomer, summary (+37 more)
+Cohesion: 0.22
+Nodes (8): api, clerk, firstCustomer, installDefaults(), page(), secondCustomer, summary, CustomerSummaryResponse
 
 ### Community 171 - "public-cache.mjs"
 Cohesion: 0.32
@@ -1395,23 +1395,23 @@ Nodes (17): 1. Branching model, 2. Commit messages — Conventional Commits 1.0.
 
 ### Community 173 - "Storefront, Storefront CMS, and Settings Checklist"
 Cohesion: 0.11
-Nodes (17): access(), Change log, Milestone 0 — Prerequisites, Milestone 10 — Worker hosting (Cloud Run Jobs, Stage 1), Milestone 11 — Motion, UI/UX polish, and owner-side QA, Milestone 12 — Owner preview, sign-in fix, layout and speed, Milestone 13 — Section links, motion robustness, save and upload fixes, Milestone 14 — Initial single-plan pilot with manual payments (historical) (+9 more)
+Nodes (17): Change log, Known gaps left as they are (outside this scope, recorded for follow-up), Milestone 0 — Prerequisites, Milestone 10 — Worker hosting (Cloud Run Jobs, Stage 1), Milestone 11 — Motion, UI/UX polish, and owner-side QA, Milestone 12 — Owner preview, sign-in fix, layout and speed, Milestone 13 — Section links, motion robustness, save and upload fixes, Milestone 1 — Contracts and database (+9 more)
 
 ### Community 174 - "scripts"
 Cohesion: 0.11
 Nodes (18): scripts, build, db:generate, db:migrate, db:migrate:status, db:studio, dev, dev:worker (+10 more)
 
 ### Community 175 - "internal-operator.routes.ts"
-Cohesion: 0.05
-Nodes (45): AppOptions, createInternalOperatorRouter(), hasPermission(), InternalOperatorRouteOptions, InternalOperatorService, OperatorPrincipal, OperatorScope, parse() (+37 more)
+Cohesion: 0.06
+Nodes (34): AvailabilityQuery, CreateAssetMaintenanceBlockResponse, MaintenanceBlockKind, pricePreview, StaffReservationAvailabilityPricing, StaffReservationCalendarDayState, AccountId, AssetAllocationId (+26 more)
 
 ### Community 176 - "Feature test engineer"
 Cohesion: 0.22
 Nodes (6): Playwright execution and evidence, QA report and defect evidence, Boundaries, Deliverable, Feature test engineer, Workflow
 
-### Community 177 - "clerk-organization-cleanup.ts"
-Cohesion: 0.23
-Nodes (10): claimCleanupJobs(), cleanupAbandonedClerkOrganizations(), CleanupJob, CleanupSafety, loadCleanupSafety(), markDead(), processCleanupJob(), retryOrDie() (+2 more)
+### Community 177 - "fittings.test.ts"
+Cohesion: 0.08
+Nodes (35): Request, FittingPrototypeAppointment, PaymentReceiptId, FittingActionResponse, FittingCancelRequest, FittingCompleteRequest, FittingConfirmRequest, FittingNoShowRequest (+27 more)
 
 ### Community 178 - "contracts/package.json"
 Cohesion: 0.12
@@ -1421,17 +1421,17 @@ Nodes (16): dependencies, build@^0.1.4, description, engines, node, files, licen
 Cohesion: 0.12
 Nodes (17): devDependencies, @asteasolutions/zod-to-openapi@^7.3.0, @commitlint/cli@^21.2.3, @commitlint/config-conventional@^21.2.2, eslint@^10.11.0, husky@^9.1.6, prettier@^3.9.9, typescript-eslint@^8.71.0 (+9 more)
 
-### Community 180 - "Callouts Reference"
-Cohesion: 0.09
-Nodes (18): Basic Callout, Callouts Reference, Custom Callouts (CSS), Foldable Callouts, Nested Callouts, Embed Audio, Embed Bases, Embed Images (+10 more)
+### Community 180 - "free-plan-upgrade.test.ts"
+Cohesion: 0.22
+Nodes (11): accessOf(), adminUrl, approveAsLegacyOperator(), approveAsOperator(), bodyOf(), clerk, Envelope, inOperatorTransaction() (+3 more)
 
 ### Community 181 - "docs/package.json"
 Cohesion: 0.15
 Nodes (16): description, devDependencies, @commitlint/cli@^21.2.3, @commitlint/config-conventional@^21.2.2, markdown-link-check@^3.13.6, markdownlint-cli2@^0.23.3, @commitlint/cli, @commitlint/config-conventional (+8 more)
 
-### Community 182 - "dashboard-access-gate.test.tsx"
-Cohesion: 0.24
-Nodes (7): rememberResolvedWorkspace(), takeResolvedWorkspace(), api, clerk, CurrentPlan(), resolver, router
+### Community 182 - "Callouts Reference"
+Cohesion: 0.15
+Nodes (9): Basic Callout, Callouts Reference, Custom Callouts (CSS), Foldable Callouts, Nested Callouts, Default Properties, Properties (Frontmatter) Reference, Property Types (+1 more)
 
 ### Community 183 - "Core Rental Operations V1 End-to-End Checklist"
 Cohesion: 0.12
@@ -1445,57 +1445,57 @@ Nodes (17): env, name, runs-on, services, timeout-minutes, POSTGRES_DB, POSTGRES
 Cohesion: 0.27
 Nodes (14): AfterCalendar(), AfterDeposit(), AfterPaymentReview(), AfterReturns(), AfterStorefront(), AppScreen(), BeforeInquiries(), BeforeMissedCalls() (+6 more)
 
-### Community 186 - "ForbiddenError"
-Cohesion: 0.03
-Nodes (138): express-serve-static-core, Request, requireStaffAuth(), requireVerifiedStaffAuth(), Bucket, rateLimit(), RateLimitOptions, commandHandler() (+130 more)
+### Community 186 - "guest-booking.routes.ts"
+Cohesion: 0.10
+Nodes (19): guestAccessCookieName(), guestAccessCookiePath(), readGuestAccessCookie(), serializeGuestAccessCookie(), capabilityOf(), guestBookingRouter, perIp(), renterMediaParams (+11 more)
 
 ### Community 187 - "operations.controller.ts"
-Cohesion: 0.33
-Nodes (9): getClothingAvailabilityTimelineController(), getDashboardFittingSummaryController(), getOperationalCalendarController(), requireContext(), readDashboardFittingSummary(), assertOperationsReadPermission(), getDashboardFittingSummary(), getOperationalCalendar() (+1 more)
+Cohesion: 0.28
+Nodes (13): buildLocalClothingRequest(), canRunLocalClothingSeed(), isLoopbackPostgresUrl(), LOCAL_CLOTHING_SEED, LocalClothingSeedItem, LocalSeedArguments, parseLocalSeedArguments(), getEffectiveTenantStatus() (+5 more)
 
 ### Community 188 - "operations.service.ts"
-Cohesion: 0.33
-Nodes (9): readClothingAvailabilityTimelineAgendas(), readClothingAvailabilityTimelineFacets(), readClothingAvailabilityTimelineWindow(), readOperationalCalendarCategories(), assignDisplayLanes(), getClothingAvailabilityTimeline(), groupAgendasByAsset(), toBranchDate() (+1 more)
+Cohesion: 0.20
+Nodes (13): withSystemTenantResolutionTransaction(), findWebhookClaimInvitation(), validInput, claimReceivedClerkWebhookRows(), insertClerkWebhookInbox(), insertInput, markClerkWebhookProcessed(), persistClerkWebhookInbox() (+5 more)
 
 ### Community 189 - "schema/finance.ts"
-Cohesion: 0.13
-Nodes (18): file, fileLifecycleEnum, filePurposeEnum, reservationExpirySchedule, custodyEvent, custodyEventKindEnum, disruption, disruptionStatusEnum (+10 more)
+Cohesion: 0.12
+Nodes (15): allocationDirectionEnum, charge, chargeKindEnum, depositEntry, depositEntryKindEnum, evidenceStatusEnum, payment, paymentAllocation (+7 more)
 
 ### Community 190 - "Db"
-Cohesion: 0.04
-Nodes (42): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing, Db (+34 more)
+Cohesion: 0.05
+Nodes (35): Db, Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing (+27 more)
 
 ### Community 191 - "Current request paths"
 Cohesion: 0.22
 Nodes (9): Current request paths, Environment configuration, Private derivatives and cleanup, Private media delivery, Public storefront images, Renter payment-step images, Staff images, Store previews (+1 more)
 
 ### Community 192 - "Object-storage migration and cutover"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (10): Browser CORS, Cutover, Existing AWS object inventory, Non-production live verification, Object-storage migration and cutover, Provider references, Required configuration, Rollback (+2 more)
 
 ### Community 193 - "LOW (P2) — platform, operator, and hardening"
 Cohesion: 0.14
 Nodes (14): Definition of done, L01 — Operator-assisted payment activation and recovery (OR1), L02 — Entitlement and plan-quota lifecycle (OR2), L03 — Subscription billing lifecycle (OR3), L04 — Restricted-tenant continuity tests (OR3), L05 — Operator support grants (OR4, OR8), L06 — Clerk webhook reconciliation hardening, L07 — Production indexes and query bounds (PERF) (+6 more)
 
-### Community 194 - "catalogue-read-model.test.ts"
-Cohesion: 0.36
-Nodes (7): adminUrl, requireNamedRow(), requireRow(), seedBranch(), seedDetailedCatalogue(), seedLargeCatalogue(), seedSimpleCatalogue()
+### Community 194 - "HIGH (P0) — owner workspace transactional core"
+Cohesion: 0.17
+Nodes (12): meta(), H01 — Adopt `@drezivo/contracts` as the api wire boundary, H03 — Integration-test harness against real PostgreSQL, H04 — Actor context and membership enforcement, H05 — Files and object storage module, H06 — Catalogue and physical asset management, H07 — Operational availability blocks, H09 — Reservations core: shared allocator and staff booking (+4 more)
 
-### Community 195 - "middleware.ts"
-Cohesion: 0.24
-Nodes (6): config, isAuthPage, isInvitationRoute, isPublicRoute, MiddlewareAuth, routeAccess()
+### Community 195 - "Callouts Reference"
+Cohesion: 0.15
+Nodes (9): Basic Callout, Callouts Reference, Custom Callouts (CSS), Foldable Callouts, Nested Callouts, Default Properties, Properties (Frontmatter) Reference, Property Types (+1 more)
 
 ### Community 196 - "web/src/app/layout.tsx"
-Cohesion: 0.11
-Nodes (10): dashboardPaths, sanitizeStaffAnalyticsEvent(), @tanstack/react-query, @tanstack/react-query@^5.59.0, metadata, RootLayout(), VercelAnalytics(), QueryProvider() (+2 more)
+Cohesion: 0.17
+Nodes (8): dashboardPaths, sanitizeStaffAnalyticsEvent(), @tanstack/react-query, @tanstack/react-query@^5.59.0, metadata, RootLayout(), VercelAnalytics(), QueryProvider()
 
 ### Community 197 - "catalogue-edit-clothing-route.test.ts"
 Cohesion: 0.22
 Nodes (9): adminUrl, asEnvelope(), clerk, expectSafeError(), readEditState(), requireNamedRow(), requireNamedStorageFile(), requireRow() (+1 more)
 
 ### Community 198 - "src/index.ts"
-Cohesion: 0.04
-Nodes (100): WorkspaceSelectPage(), DashboardLayout(), VercelAnalytics(), ChoiceState, toApiError(), WorkspaceChooser(), chooseWorkspace(), CatalogPlan (+92 more)
+Cohesion: 0.02
+Nodes (151): nextConfig, AcceptInvitationPage(), dynamic, AuthResolvePage(), WorkspaceSelectPage(), DashboardLayout(), OnboardingPage(), OnboardingPlanPage() (+143 more)
 
 ### Community 199 - "Drezivo Privacy Policy"
 Cohesion: 0.12
@@ -1509,17 +1509,17 @@ Nodes (9): Acceptance tests, Current decision (2026-10-05), Customer matching an
 Cohesion: 0.12
 Nodes (15): dependency-type, development-dependencies, production-dependencies, dependency-name, update-types, dependency-type, interval, updates (+7 more)
 
-### Community 202 - ".claude/agents/performance-reviewer/performance-reviewer.md"
-Cohesion: 0.20
-Nodes (9): Computation, Concurrency, Database and queries, How to review, Memory, Network and I/O, Operating principles, Output format (+1 more)
+### Community 202 - "storefront-guest-booking.test.ts"
+Cohesion: 0.08
+Nodes (27): freeWorkspace(), createStorefrontAsset(), createStorefrontWorkspace(), FRONT_DESK_PERMISSIONS, OWNER_PERMISSIONS, adminUrl, clerk, Envelope (+19 more)
 
 ### Community 203 - "MEDIUM (P1) — V1 completeness"
 Cohesion: 0.20
 Nodes (10): M01 — Storefront publish workflow and settings, M03 — Guest checkout flow, M04 — Operations dashboard read model, M05 — Unified calendar, M06 — CSV import (OR6), M07 — Async exports (OR7), M08 — Email adapter and notification delivery, M09 — Audit coverage completion (+2 more)
 
 ### Community 204 - "generate.ts"
-Cohesion: 0.05
-Nodes (60): RestoreState, ContractAbandonOwnerOnboardingInput, WebhookInboxRow, document, extraPaths, generator, guestAccessCookieHeader, guestIdParams (+52 more)
+Cohesion: 0.04
+Nodes (80): RestoreState, Request, ContractAbandonOwnerOnboardingInput, document, extraPaths, generator, guestAccessCookieHeader, guestIdParams (+72 more)
 
 ### Community 205 - "app/package.json"
 Cohesion: 0.12
@@ -1534,8 +1534,8 @@ Cohesion: 0.13
 Nodes (14): ## Codebase areas modified, ## Commits, ## Known limitations, Partially completed work, Ship, Step 1 — Read the state before touching anything, Step 2 — Pick the branch, Step 3 — Commit (+6 more)
 
 ### Community 208 - "catalogue-add-clothing-route.test.ts"
-Cohesion: 0.19
-Nodes (8): adminUrl, asEnvelope(), clerk, countProductCode(), expectSafeError(), requireRow(), seedAcceptedImage(), seedRouteTenant()
+Cohesion: 0.13
+Nodes (12): actorContext, anonymousHold, api, clerk, navigation, reservation, reservationDetailRecord, returnedDetailRecord (+4 more)
 
 ### Community 209 - "Current image design"
 Cohesion: 0.18
@@ -1557,29 +1557,29 @@ Nodes (15): `api/` service, `app/` application, Authority split, `contracts/` pa
 Cohesion: 0.14
 Nodes (12): API Responses, Async and Errors, Auth and Authorization, Comments, Config and Logging, Core Rules, Drizzle and Database, File Storage (+4 more)
 
-### Community 214 - "PermissionCode"
-Cohesion: 0.06
-Nodes (35): Request, CentralPaymentRow, listCentralPayments(), CentralPaymentsContext, adminUrl, idOf(), Seed, seedFutureFitting() (+27 more)
+### Community 214 - "catalogue-import-route.test.ts"
+Cohesion: 0.20
+Nodes (8): adminUrl, asEnvelope(), BatchResult, clerk, countProductCode(), expectSafeError(), requireRow(), seedAcceptedImage()
 
 ### Community 215 - "schema/catalogue.ts"
 Cohesion: 0.09
 Nodes (22): allocationKindEnum, ASSET_ALLOCATION_TABLE, AssetAllocationKind, BLOCKING_RESERVATION_KINDS, maintenanceWorkOrder, workOrderKindEnum, workOrderStatusEnum, assetCustodyKindEnum (+14 more)
 
-### Community 216 - "Embeds Reference"
-Cohesion: 0.12
-Nodes (13): Embed Audio, Embed Bases, Embed Images, Embed Lists, Embed Notes, Embed PDF, Embed Search Results, Embeds Reference (+5 more)
-
-### Community 217 - "Obsidian Flavored Markdown Skill"
+### Community 216 - "Obsidian Flavored Markdown Skill"
 Cohesion: 0.14
 Nodes (14): Callouts, Comments, Complete Example, Diagrams (Mermaid), Embeds, Footnotes, Internal Links (Wikilinks), Math (LaTeX) (+6 more)
+
+### Community 217 - "Obsidian Flavored Markdown Skill"
+Cohesion: 0.18
+Nodes (14): Membership, 4. Tenancy, permissions and historical ownership, 4. Tenancy, permissions and historical ownership, Request-time actor and workspace resolution (TBF-031), 4. Tenancy, permissions and historical ownership, Request-time actor and workspace resolution (TBF-031), v2 rollout order, Backfill and validation (+6 more)
 
 ### Community 218 - "Phase 3 — Wiring Frontend to Backend"
 Cohesion: 0.22
 Nodes (9): 27. Wire summary cards, 28. Wire list/search/filter/pagination, 29. Wire Customer Details Sheet, 30. Wire Edit, 31. Wire Archive, 32. Production UI tests, 33. End-to-end/manual validation, 34. Documentation cleanup (+1 more)
 
 ### Community 219 - "validate-backend.mjs"
-Cohesion: 0.11
-Nodes (11): env, fixture(), tenant(), shouldApplyMigrations(), workflow, apiBuild, commonSteps, getValidationSteps() (+3 more)
+Cohesion: 0.21
+Nodes (6): apiBuild, commonSteps, getValidationSteps(), repositoryRoot, runValidation(), validationPlans
 
 ### Community 220 - "migration-scope"
 Cohesion: 0.15
@@ -1590,52 +1590,52 @@ Cohesion: 0.15
 Nodes (12): exportJob, exportJobStatusEnum, idempotencyRecord, idempotencyStatusEnum, importJob, importJobStatusEnum, notificationDelivery, notificationStatusEnum (+4 more)
 
 ### Community 222 - "fittings-phase9-security.test.ts"
-Cohesion: 0.20
-Nodes (9): adminUrl, clerk, CreatedFittingBody, ErrorBody, requireId(), Seed, seedWorkspace(), UpdatedSettingsBody (+1 more)
+Cohesion: 0.18
+Nodes (11): membershipInvitation, membershipInvitationStatusEnum, branchClosure, branchMembership, membership, membershipRoleEnum, membershipStatusEnum, tenant (+3 more)
 
-### Community 224 - "Git and delivery workflow — AUTO-LOADED"
-Cohesion: 0.25
-Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
+### Community 224 - "fittings-phase9-concurrency.test.ts"
+Cohesion: 0.24
+Nodes (10): adminUrl, configContext(), createContext(), CreateFittingCommand, createOne(), requestFor(), requireId(), Seed (+2 more)
 
 ### Community 225 - "0012. Email-free guest reservation and fitting flow"
 Cohesion: 0.33
 Nodes (6): 0012. Email-free guest reservation and fitting flow, Acceptance evidence, Consequences and rollout, Context, Decision, Related decisions
 
 ### Community 226 - "access.ts"
-Cohesion: 0.06
-Nodes (29): TenantContext, accessOf(), AccessSubscription, daysLeft(), ALWAYS_ALLOWED, GateRequest, isProofUpload(), READ_METHODS (+21 more)
+Cohesion: 0.11
+Nodes (17): TenantContext, accessOf(), AccessSubscription, daysLeft(), ALWAYS_ALLOWED, GateRequest, isProofUpload(), READ_METHODS (+9 more)
 
 ### Community 227 - "baseline.js"
 Cohesion: 0.33
 Nodes (4): allowed, match, options, paths
 
-### Community 228 - "onboarding-plan.test.tsx"
-Cohesion: 0.17
-Nodes (7): api, bootstrap, clerk, onboarding, renderPlan(), router, workspace
+### Community 228 - "Git and delivery workflow — AUTO-LOADED"
+Cohesion: 0.25
+Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
 
 ### Community 229 - ".codex/agents/performance-reviewer/performance-reviewer.md"
-Cohesion: 0.20
-Nodes (9): Computation, Concurrency, Database and queries, How to review, Memory, Network and I/O, Operating principles, Output format (+1 more)
+Cohesion: 0.07
+Nodes (27): AdditionalGarment, additionalGarmentsReadiness(), garment(), MAIN, OTHER, api, calendarResponse, clerk (+19 more)
 
 ### Community 230 - "IdempotencyKeyReusedError"
-Cohesion: 0.08
-Nodes (52): createClerkServerAdapter(), acceptAccountTermsController(), getAccountTermsAcceptance(), insertAccountTermsAcceptance(), lockAccountForTermsAcceptance(), acceptCurrentAccountTerms(), abandonOnboardingController(), bootstrapTenantController() (+44 more)
+Cohesion: 0.09
+Nodes (45): createClerkServerAdapter(), abandonOnboardingController(), bootstrapTenantController(), createOnboardingController(), getCurrentOnboardingController(), readIdempotencyKey(), readOnboardingId(), readPrincipalId() (+37 more)
 
-### Community 231 - "integration/dashboard-overview.test.ts"
+### Community 231 - "clothing-availability-timeline.test.ts"
 Cohesion: 0.14
-Nodes (13): Request, DASHBOARD_OVERVIEW_SQL, adminUrl, clerk, DashboardSeed, insertCurrentMonthConfirmedItem(), insertExpectedSalesReservation(), insertFitting() (+5 more)
+Nodes (13): adminUrl, PROJECTION, requireId(), seedProjectionFixture(), seedReservationLines(), adminUrl, createFittingAllocation(), createReservationAllocation() (+5 more)
 
 ### Community 232 - "operator-proof-link.ts"
 Cohesion: 0.25
-Nodes (9): LINK_SHAPE, PROOF_LINK_MAX_TTL_SECONDS, ProofLinkGrant, sign(), signProofLink(), verifyProofLink(), expiresAt, fourMinutesBefore (+1 more)
+Nodes (6): api, catalogueDetail, catalogueList, clerk, createdFitting, settings
 
 ### Community 233 - "Git and delivery workflow — AUTO-LOADED"
 Cohesion: 0.25
 Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
 
-### Community 234 - "Supabase Managed PostgreSQL.md"
-Cohesion: 0.20
-Nodes (7): Cloudflare R2 Object Storage, Decision history, Supabase boundary, Supabase Managed PostgreSQL, What remains unchanged, 2026-09-26, Managed PostgreSQL provider
+### Community 234 - "0009-supabase-managed-postgresql.md"
+Cohesion: 0.09
+Nodes (17): 0002. Drizzle and node-postgres, Consequences, Context, Decision, 0009. Supabase as the managed PostgreSQL provider, Consequences, Context, Decision (+9 more)
 
 ### Community 235 - "preview-migrations"
 Cohesion: 0.18
@@ -1650,20 +1650,20 @@ Cohesion: 0.17
 Nodes (11): Authentication, Authorization, Cryptography, Data exposure, Dependencies, How to review, Injection, Input validation (+3 more)
 
 ### Community 238 - "clothing-details-page.tsx"
-Cohesion: 0.03
-Nodes (173): DashboardPage(), InventoryCategoriesPage(), ClothingDetailsRoute(), InventoryPage(), DashboardLoading(), Page(), CalendarMessage(), CalendarSummaryCards() (+165 more)
+Cohesion: 0.04
+Nodes (116): DashboardPage(), InventoryCategoriesPage(), InventoryPage(), DashboardLoading(), CalendarControls(), CalendarMessage(), CalendarSummaryCards(), CustomerActions() (+108 more)
 
 ### Community 239 - "api/.codex/agents/security-reviewer.md"
 Cohesion: 0.17
 Nodes (11): Authentication, Authorization, Cryptography, Data exposure, Dependencies, How to review, Injection, Input validation (+3 more)
 
-### Community 240 - "Git and delivery workflow — AUTO-LOADED"
-Cohesion: 0.25
-Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
+### Community 240 - "fittings-phase9-security.test.ts"
+Cohesion: 0.20
+Nodes (9): adminUrl, clerk, CreatedFittingBody, ErrorBody, requireId(), Seed, seedWorkspace(), UpdatedSettingsBody (+1 more)
 
 ### Community 241 - "add-clothing-page.test.tsx"
-Cohesion: 0.32
-Nodes (6): api, clerk, navigation, pickAndAdd(), renderPage(), waitForDefaultGuideLoaded()
+Cohesion: 0.25
+Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
 
 ### Community 242 - "drezivo-api-fittings.test.ts"
 Cohesion: 0.33
@@ -1682,24 +1682,24 @@ Cohesion: 0.17
 Nodes (11): Authentication, Authorization, Cryptography, Data exposure, Dependencies, How to review, Injection, Input validation (+3 more)
 
 ### Community 246 - "guest-renter-steps-image.tsx"
-Cohesion: 0.60
-Nodes (4): GuestRenterStepsImage(), load(), parseGuestMediaUrl(), readMediaGrant()
+Cohesion: 0.11
+Nodes (37): GuestReservationView, MoneyBreakdown(), PaymentStep(), submit(), useCountdown(), ExitAttempt, STATUS, FittingFlow() (+29 more)
 
 ### Community 247 - "interface"
 Cohesion: 0.29
 Nodes (6): interface, default_prompt, display_name, short_description, policy, allow_implicit_invocation
 
 ### Community 248 - "StaffSignInForm"
-Cohesion: 0.11
-Nodes (16): AuthFlow, getSecondFactorLabel(), GoogleIcon(), SecondFactorStrategy, SecondFactorTarget, StaffSignInForm(), handleEmailSubmit(), handleFirstFactorSubmit() (+8 more)
+Cohesion: 0.06
+Nodes (26): SignInPage(), SignUpPage(), StaffAuthPage(), StaffAuthPageProps, AuthFlow, getSecondFactorLabel(), GoogleIcon(), SecondFactorStrategy (+18 more)
 
 ### Community 249 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): compilerOptions, declaration, declarationMap, emitDeclarationOnly, noEmit, outDir, rootDir, exclude (+3 more)
 
-### Community 250 - "onboarding-status-panel.tsx"
-Cohesion: 0.19
-Nodes (13): AuthBackButton(), AuthBackButtonProps, BackIcon(), HistoryBackButton(), AuthSplitLayout(), AuthSplitLayoutProps, OnboardingStatusPage(), OnboardingCheck (+5 more)
+### Community 250 - "worker.test.mjs"
+Cohesion: 0.22
+Nodes (4): env, fixture(), env, tenant()
 
 ### Community 252 - "Notes.md"
 Cohesion: 0.17
@@ -1733,9 +1733,9 @@ Nodes (11): Authentication, Authorization, Cryptography, Data exposure, Dependen
 Cohesion: 0.17
 Nodes (11): Authentication, Authorization, Cryptography, Data exposure, Dependencies, How to review, Injection, Input validation (+3 more)
 
-### Community 260 - "API Response Envelope and Consumer Update"
-Cohesion: 0.17
-Nodes (11): API (`api`), API Response Envelope and Consumer Update, Backend changes, Caller example, Client changes, Contract, Error codes, Purpose (+3 more)
+### Community 260 - "operator-proof-link.ts"
+Cohesion: 0.25
+Nodes (9): LINK_SHAPE, PROOF_LINK_MAX_TTL_SECONDS, ProofLinkGrant, sign(), signProofLink(), verifyProofLink(), expiresAt, fourMinutesBefore (+1 more)
 
 ### Community 261 - "Tenancy, Owner Onboarding, Clerk, Memberships, and Billing V1 Checklist"
 Cohesion: 0.18
@@ -1746,16 +1746,12 @@ Cohesion: 0.18
 Nodes (11): scripts, build, dev, lint, lint:fix, prebuild, prepare, start (+3 more)
 
 ### Community 263 - "fittings.ts"
-Cohesion: 0.22
-Nodes (8): productVariant, fittingAppointment, fittingCapacitySlot, fittingLine, fittingSettings, fittingSlotAllocation, timestampTzRange, customer
+Cohesion: 0.25
+Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
 
 ### Community 264 - "On-call checklist"
 Cohesion: 0.11
 Nodes (17): HetrixTools: availability, Production monitoring, Repeatable staging baseline, Sentry: API performance and errors, Supabase, Vercel and Render, What each tool does, Database pool wait (+9 more)
-
-### Community 265 - "catalogue-asset-lifecycle-route.test.ts"
-Cohesion: 0.29
-Nodes (8): adminUrl, asEnvelope(), clerk, expectSafeError(), futureIso(), readAssetState(), requireRow(), seedAssetFixture()
 
 ### Community 266 - "scripts"
 Cohesion: 0.18
@@ -1778,16 +1774,16 @@ Cohesion: 0.20
 Nodes (9): Accessibility (non-negotiable), Anti-patterns (NEVER), Backgrounds and motion, Before you write, Color, Layout, Operating principles, Output (+1 more)
 
 ### Community 272 - "Self-Hosted Vault Sync"
-Cohesion: 0.09
-Nodes (20): Obsidian Second Brain, Deferred alternative, Engineering alternative, Hosting the Drezivo Second Brain, Owner setup, Private Git setup, Recommended shared setup, Sharing rules (+12 more)
+Cohesion: 0.50
+Nodes (4): Canonical specifications, Current truth, Drezivo Home, Start here
 
-### Community 273 - "fittings-phase6-settings-hours.test.ts"
+### Community 273 - "reservation-list-read-model.test.ts"
+Cohesion: 0.20
+Nodes (7): adminUrl, clerk, requireRow(), ReservationState, seedReservation(), SeedReservationInput, WorkspaceSeed
+
+### Community 274 - "help-center-page.tsx"
 Cohesion: 0.27
-Nodes (7): adminUrl, createPreference(), ownerContext(), requireId(), Seed, seedTenant(), withAdmin()
-
-### Community 274 - "customer"
-Cohesion: 0.22
-Nodes (8): H08 — Customer directory, customer(), Customers and walk-ins, Approved V1 behavior, Customers Implementation Checklist, Dashboard metrics, Backend Phase BE-0: Freeze product and domain behavior, Customer decisions
+Nodes (8): metadata, Page(), faqUrl(), Guide, HelpCenterPage(), Topic, TOPICS, PageHero()
 
 ### Community 275 - "public-storefront-cache-staging.md"
 Cohesion: 0.29
@@ -1889,13 +1885,13 @@ Nodes (8): hooks, PreToolUse, SessionStart, Stop, permissions, allow, deny, $sch
 Cohesion: 0.22
 Nodes (8): concurrency, cancel-in-progress, group, env, NODE_VERSION, name, permissions, contents
 
-### Community 300 - "clothing-page.test.tsx"
-Cohesion: 0.20
-Nodes (7): api, category, clerk, defaultSummary, firstItem, navigation, secondItem
+### Community 300 - "catalogue-asset-lifecycle-route.test.ts"
+Cohesion: 0.29
+Nodes (8): adminUrl, asEnvelope(), clerk, expectSafeError(), futureIso(), readAssetState(), requireRow(), seedAssetFixture()
 
 ### Community 301 - "Drezivo Home.md"
-Cohesion: 0.10
-Nodes (16): Architecture, Agent configuration sync, Catalogue subcategories, Drezivo Product Brief, 2026-10-11 — Confirmed reservation snapshot correction, Customer Address and Social Profile Fields, Glossary, 2026-09-18 (+8 more)
+Cohesion: 0.07
+Nodes (31): Architecture, Agent configuration sync, Catalogue subcategories, Drezivo Product Brief, 2026-10-11 — Confirmed reservation snapshot correction, Customer Address and Social Profile Fields, Glossary, 2026-09-18 (+23 more)
 
 ### Community 302 - "0006. Consolidate the Drezivo workspaces into one monorepo"
 Cohesion: 0.33
@@ -1917,13 +1913,13 @@ Nodes (8): Async-specific, Failures masked as success, How to review, Operating 
 Cohesion: 0.22
 Nodes (8): hooks, PreToolUse, SessionStart, Stop, permissions, allow, deny, $schema
 
-### Community 307 - "reservation-mutation-actions.test.tsx"
-Cohesion: 0.22
-Nodes (6): api, clerk, confirmedDetail, permissions, renderActions(), renderActionsFor()
+### Community 307 - "fittings-phase6-settings-hours.test.ts"
+Cohesion: 0.27
+Nodes (7): adminUrl, createPreference(), ownerContext(), requireId(), Seed, seedTenant(), withAdmin()
 
-### Community 308 - "Git and delivery workflow — AUTO-LOADED"
-Cohesion: 0.25
-Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
+### Community 308 - "Obsidian Flavored Markdown Skill"
+Cohesion: 0.14
+Nodes (14): Callouts, Comments, Complete Example, Diagrams (Mermaid), Embeds, Footnotes, Internal Links (Wikilinks), Math (LaTeX) (+6 more)
 
 ### Community 309 - "contracts/.claude/agents/silent-failure-hunter.md"
 Cohesion: 0.22
@@ -1993,9 +1989,9 @@ Nodes (6): PAYMENT_STATUS_LABELS, PAYMENT_STATUS_TONE, PaymentEvidenceStatus, RE
 Cohesion: 0.25
 Nodes (7): 1. Establish a safe checkout, 2. Explain the change and run focused checks, 3. Plan local and preview verification, 4. Review PR and migration safety, 5. Verify staging after merge, Required final report, Stage a branch for testing
 
-### Community 326 - "0013. Standard plan pilot capacity"
-Cohesion: 0.40
-Nodes (5): 0013. Standard plan pilot capacity, Consequences, Context, Decision, Related decisions
+### Community 326 - "customer"
+Cohesion: 0.22
+Nodes (8): H08 — Customer directory, customer(), Customers and walk-ins, Approved V1 behavior, Customers Implementation Checklist, Dashboard metrics, Backend Phase BE-0: Freeze product and domain behavior, Customer decisions
 
 ### Community 327 - "api/.github/PULL_REQUEST_TEMPLATE.md"
 Cohesion: 0.25
@@ -2021,13 +2017,13 @@ Nodes (6): DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, Page, PageMeta, PaginationQuery, pa
 Cohesion: 0.25
 Nodes (7): compilerOptions, noEmit, rootDir, exclude, extends, include, ./tsconfig.json
 
-### Community 333 - "0.1.0"
-Cohesion: 0.50
-Nodes (3): 0.1.0, Changelog, MoneyMinor
+### Community 333 - ".claude/agents/performance-reviewer/performance-reviewer.md"
+Cohesion: 0.20
+Nodes (9): Computation, Concurrency, Database and queries, How to review, Memory, Network and I/O, Operating principles, Output format (+1 more)
 
 ### Community 334 - "Reservations V1 End-to-End Checklist"
-Cohesion: 0.07
-Nodes (29): paid(), trial(), PaymentReceiptSubmitRequest, Cancellation — business side only, Creating a new reservation — frontend wired; manual validation pending, Customer information and reservation completion — frontend wired; manual validation pending, Deferred from Reservations V1, How to use this checklist (+21 more)
+Cohesion: 0.15
+Nodes (13): Cancellation — business side only, Creating a new reservation — frontend wired; manual validation pending, Customer information and reservation completion — frontend wired; manual validation pending, Inspection and rental completion — frontend wired; manual validation pending, Manual frontend end-to-end validation plan, Owner V1 end-to-end smoke flow, Payment and evidence behavior, Pickup / handover (+5 more)
 
 ### Community 335 - "Code Quality"
 Cohesion: 0.33
@@ -2042,8 +2038,8 @@ Cohesion: 0.25
 Nodes (7): Contract impact, How it was tested, Non-negotiables, Rollback, Tenant isolation, What changed, Why
 
 ### Community 338 - "catalog/page.tsx"
-Cohesion: 0.14
-Nodes (16): CatalogueQuery, PublicCategory, Backend Phase BE-7: Fitting fee and finance integration, CatalogPage(), metadata, SearchParams, CatalogControls(), apply() (+8 more)
+Cohesion: 0.06
+Nodes (27): Obsidian Second Brain, Deferred alternative, Engineering alternative, Hosting the Drezivo Second Brain, Owner setup, Private Git setup, Recommended shared setup, Sharing rules (+19 more)
 
 ### Community 339 - "JSON Canvas Skill"
 Cohesion: 0.15
@@ -2057,9 +2053,9 @@ Nodes (13): 1. Create a New Canvas, 2. Add a Node to an Existing Canvas, 3. Conn
 Cohesion: 0.14
 Nodes (16): H02 — Corrective migrations: reconcile the database with the PRD, ERD, and contracts, File Nodes, Generic Node Attributes, Group Nodes, Link Nodes, Nodes, Text Nodes, Validation Checklist (+8 more)
 
-### Community 342 - "Lessons"
-Cohesion: 0.50
-Nodes (3): 2026-09-15 — Scaffold verification, 2026-09-15 — why this package exists, Lessons
+### Community 342 - ".codex/agents/performance-reviewer/performance-reviewer.md"
+Cohesion: 0.20
+Nodes (9): Computation, Concurrency, Database and queries, How to review, Memory, Network and I/O, Operating principles, Output format (+1 more)
 
 ### Community 343 - "contracts/.github/PULL_REQUEST_TEMPLATE.md"
 Cohesion: 0.25
@@ -2077,25 +2073,25 @@ Nodes (3): Clerk account deletion controls, Production checklist, Staging checkl
 Cohesion: 0.25
 Nodes (7): AGENTS.md, Core Rules, Documentation Style, Product Boundaries, Source Priority, Technical Docs, Writing Product Specs
 
-### Community 347 - "motion-root.tsx"
-Cohesion: 0.47
-Nodes (7): MotionRoot(), reducedMotion(), afterUnlock, registerLenis(), scrollToSection(), syncScrollPosition(), whenScrollUnlocked()
+### Community 347 - "reservation-mutation-actions.test.tsx"
+Cohesion: 0.22
+Nodes (6): api, clerk, confirmedDetail, permissions, renderActions(), renderActionsFor()
 
 ### Community 348 - "3. Clothing Catalog"
 Cohesion: 0.25
 Nodes (8): 3. Clothing Catalog, Availability Awareness, Catalog Empty State, Categories, Clothing Listing, Filters, Purpose, Search
 
-### Community 349 - "staff-auth-page.tsx"
-Cohesion: 0.33
-Nodes (4): SignInPage(), SignUpPage(), StaffAuthPage(), StaffAuthPageProps
+### Community 349 - "Embeds Reference"
+Cohesion: 0.22
+Nodes (9): Embed Audio, Embed Bases, Embed Images, Embed Lists, Embed Notes, Embed PDF, Embed Search Results, Embeds Reference (+1 more)
 
 ### Community 350 - "api"
-Cohesion: 0.04
-Nodes (58): 1. Establish context before editing, 2. Ownership and dependency direction, 3. Boundary rules that must hold, 4. How to trace a feature, 5. Validation and delivery, 6. Shared Obsidian second brain, 7. Finish the turn, Drezivo AI Agent Onboarding (+50 more)
+Cohesion: 0.03
+Nodes (65): 1. Establish context before editing, 2. Ownership and dependency direction, 3. Boundary rules that must hold, 4. How to trace a feature, 5. Validation and delivery, 6. Shared Obsidian second brain, 7. Finish the turn, Drezivo AI Agent Onboarding (+57 more)
 
-### Community 351 - "storefront.routes.ts"
-Cohesion: 0.07
-Nodes (36): expiry(), FILE_GRANT_SHAPE, FILE_MEDIA_GRANT_TTL_SECONDS, FileMediaGrant, issueFileMediaGrant(), issuePreviewMediaSession(), PREVIEW_MEDIA_SESSION_TTL_SECONDS, PREVIEW_SESSION_SHAPE (+28 more)
+### Community 351 - "Embeds Reference"
+Cohesion: 0.22
+Nodes (9): Embed Audio, Embed Bases, Embed Images, Embed Lists, Embed Notes, Embed PDF, Embed Search Results, Embeds Reference (+1 more)
 
 ### Community 352 - "Drezivo — Product and Architecture Pack"
 Cohesion: 0.25
@@ -2110,8 +2106,8 @@ Cohesion: 0.25
 Nodes (7): Accessibility (non-negotiable), Component Framework, Design Principles, Design Tokens, Frontend, Layout, Performance
 
 ### Community 355 - "operations.test.ts"
-Cohesion: 0.29
-Nodes (7): Request, CentralPaymentsResponse, OperationalCalendarQuery, OperationalCalendarResponse, DashboardFittingSummaryResponse, ids, Frontend Phase FE-0 — Add the production Calendar API client
+Cohesion: 0.67
+Nodes (3): Archived project plans and checklists, Archived review and scratch notes, Second Brain Archive
 
 ### Community 356 - "Frontend"
 Cohesion: 0.25
@@ -2145,13 +2141,13 @@ Nodes (6): 0. The one question that governs all others, 1. CLEAN — readable, c
 Cohesion: 0.29
 Nodes (7): DATABASE_URL, NODE_ENV, verify, env, name, runs-on, services
 
-### Community 364 - "new-fitting-sheet.test.tsx"
-Cohesion: 0.25
-Nodes (6): api, catalogueDetail, catalogueList, clerk, createdFitting, settings
+### Community 364 - "catalogue-scale-bounds.test.ts"
+Cohesion: 0.36
+Nodes (6): adminUrl, explainSearchIndex(), insertScaleCatalogue(), planText(), requireId(), seedScaleCatalogue()
 
-### Community 365 - "Fittings V1.1 Implementation Checklist"
+### Community 365 - "Git and delivery workflow — AUTO-LOADED"
 Cohesion: 0.25
-Nodes (8): Explicitly out of scope, Fittings V1.1 Implementation Checklist, Frontend product decision: no fitting resources, Frontend prototype boundary, How to use this checklist, In scope, Prototype information model, Prototype-to-production decisions
+Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
 
 ### Community 366 - "Engineering Standards — write it like company code"
 Cohesion: 0.29
@@ -2201,9 +2197,9 @@ Nodes (6): 0. The one question that governs all others, 1. CLEAN — readable, c
 Cohesion: 0.29
 Nodes (7): 11. Core Customer-Side Principle, 1. What does this business offer?, 2. What clothing do they have?, 3. Do I like this particular item?, 4. Can I rent it for my date?, 5. Can I reserve it?, 6. What happened after I submitted it?
 
-### Community 378 - "drezivo-api-business-hours.test.ts"
-Cohesion: 0.33
-Nodes (4): closure, closureId, hours, BranchClosure
+### Community 378 - "add-clothing-page.test.tsx"
+Cohesion: 0.32
+Nodes (6): api, clerk, navigation, pickAndAdd(), renderPage(), waitForDefaultGuideLoaded()
 
 ### Community 379 - "platform-payment-assertion.test.ts"
 Cohesion: 0.38
@@ -2257,9 +2253,9 @@ Nodes (6): with, cache, fetch-depth, node-version, ref, token
 Cohesion: 0.33
 Nodes (5): Local / CI application, Migrations, Migrations are never hand-edited after merge, Supabase grants and RLS, The expand → backfill → validate → switch → contract rule (TRD §9)
 
-### Community 393 - "business-settings-page.test.tsx"
-Cohesion: 0.29
-Nodes (5): api, business, clerk, closure, hours
+### Community 393 - "reservation-phase0-integrity.test.ts"
+Cohesion: 0.43
+Nodes (6): adminUrl, DbClient, insertReservation(), requireRow(), ReservationGraph, seedReservationGraph()
 
 ### Community 395 - "Code Quality"
 Cohesion: 0.33
@@ -2273,9 +2269,9 @@ Nodes (5): Environment, Impact, Steps to reproduce, What happened, What should h
 Cohesion: 0.33
 Nodes (5): Out of scope, Problem, Proposed behaviour, Scope, Spec reference
 
-### Community 398 - "Monorepo Workspace Map"
-Cohesion: 0.33
-Nodes (6): api, app and web, contracts, docs, Monorepo Workspace Map, Release direction
+### Community 398 - "business-settings-page.test.tsx"
+Cohesion: 0.29
+Nodes (5): api, business, clerk, closure, hours
 
 ### Community 399 - "Knap"
 Cohesion: 0.33
@@ -2313,9 +2309,9 @@ Nodes (5): Enforcement in this repository, If a secret does reach a commit anywa
 Cohesion: 0.33
 Nodes (5): Enforcement in this repository, If a secret does reach a commit anyway, No tracked `.env` files — EVER, Where environment variable names actually live instead, Why `.env.example` is included in the ban, not just real `.env` files
 
-### Community 409 - "catalogue-archive-clothing-route.test.ts"
-Cohesion: 0.09
-Nodes (26): computeAvailability(), adminUrl, asEnvelope(), clerk, expectSafeError(), readArchiveState(), readArray(), readData() (+18 more)
+### Community 409 - "app/src/app/not-found.tsx"
+Cohesion: 0.53
+Nodes (3): NotFound(), NotFoundBackButton(), navigation
 
 ### Community 410 - "docs/.github/ISSUE_TEMPLATE/bug_report.md"
 Cohesion: 0.33
@@ -2325,9 +2321,9 @@ Nodes (5): Environment, Impact, Steps to reproduce, What happened, What should h
 Cohesion: 0.33
 Nodes (5): Out of scope, Problem, Proposed behaviour, Scope, Spec reference
 
-### Community 412 - "Security incident: leaked credential"
-Cohesion: 0.50
-Nodes (4): 1. Rotate first, 2. Contain, 3. Assess exposure, The order: rotate, then contain, then assess exposure
+### Community 412 - "drezivo-api-business-hours.test.ts"
+Cohesion: 0.33
+Nodes (4): closure, closureId, hours, BranchClosure
 
 ### Community 413 - ".github/PULL_REQUEST_TEMPLATE.md"
 Cohesion: 0.33
@@ -2401,6 +2397,10 @@ Nodes (4): 2026-09-16, 2026-09-30, 2026-10-01, Durable lessons
 Cohesion: 0.40
 Nodes (4): Drezivo Second Brain, Graph rules, Note rules, Safe update loop
 
+### Community 432 - "Monorepo Workspace Map"
+Cohesion: 0.33
+Nodes (6): api, app and web, contracts, docs, Monorepo Workspace Map, Release direction
+
 ### Community 433 - "Durable lessons"
 Cohesion: 0.40
 Nodes (4): 2026-09-16, 2026-09-30, 2026-10-01, Durable lessons
@@ -2409,9 +2409,9 @@ Nodes (4): 2026-09-16, 2026-09-30, 2026-10-01, Durable lessons
 Cohesion: 0.40
 Nodes (4): Drezivo Second Brain, Graph rules, Note rules, Safe update loop
 
-### Community 435 - "0009. Supabase as the managed PostgreSQL provider"
+### Community 435 - "0018. Narrow operator trial plan changes"
 Cohesion: 0.33
-Nodes (6): 0009. Supabase as the managed PostgreSQL provider, Consequences, Context, Decision, Deployment acceptance, References
+Nodes (6): 0018. Narrow operator trial plan changes, Amendment: 9 November 2026, Consequences, Context, Decision, References
 
 ### Community 436 - "contracts/.claude/hooks/block-dangerous-commands.sh"
 Cohesion: 0.70
@@ -2453,17 +2453,17 @@ Nodes (4): How it was checked, What changed, Which documents this supersedes, Wh
 Cohesion: 0.40
 Nodes (4): Clerk verification email template, Development change record, Preview and apply per environment, Release gate
 
-### Community 446 - "0018. Narrow operator trial plan changes"
-Cohesion: 0.33
-Nodes (6): 0018. Narrow operator trial plan changes, Amendment: 9 November 2026, Consequences, Context, Decision, References
+### Community 446 - "accept-invitation.test.tsx"
+Cohesion: 0.40
+Nodes (3): clerk, location, workspaces
 
 ### Community 447 - "Drezivo Acceptable Use Policy"
 Cohesion: 0.25
 Nodes (8): 1. Purpose and scope, 2. You must not, 3. Accurate rental and payment information, 4. Account and security responsibilities, 5. Enforcement, 6. Reporting a concern, Drezivo Acceptable Use Policy, References
 
-### Community 448 - "Continuous integration baseline"
+### Community 448 - "clothing-details-page.test.tsx"
 Cohesion: 0.40
-Nodes (5): Backend pre-PR validation, Continuous integration baseline, Current local evidence, Full-gate enablement, Protected migration runs
+Nodes (3): api, clerk, detail
 
 ### Community 449 - "Incident response"
 Cohesion: 0.25
@@ -2518,8 +2518,8 @@ Cohesion: 0.50
 Nodes (3): Defuddle, Output formats, Usage
 
 ### Community 462 - "Fittings Implementation Checklist.md"
-Cohesion: 0.05
-Nodes (40): Catalogue UUID-only identity cleanup, 2026-09-28, 2026-09-29, Dashboard Overview Data Integration, Decision and scope, Evidence, Definition of Done, Backend completion definition (+32 more)
+Cohesion: 0.07
+Nodes (27): Backend completion definition, Backend implementation checklist, Backend non-negotiables, Backend Phase BE-10: Frontend cutover and release gate, Backend Phase BE-2: Database schema, migration, and invariants, Backend Phase BE-3: Read repositories and query services, Backend Phase BE-4: Appointment creation, update, and atomic allocation, Backend Phase BE-6: historical fitting schedule settings — superseded by Business Hours (+19 more)
 
 ### Community 463 - "web/src/app/not-found.tsx"
 Cohesion: 0.32
@@ -2545,13 +2545,13 @@ Nodes (3): 2026-09-15 — An unversioned specification is a specification that s
 Cohesion: 0.50
 Nodes (3): 2026-09-15 — An unversioned specification is a specification that silently stops being true, 2026-09-15 — Scaffold verification, Lessons
 
-### Community 470 - "resolve-staff-landing.test.ts"
+### Community 470 - "workspace-access.test.ts"
 Cohesion: 0.40
-Nodes (3): api, workspaceA, workspaceB
+Nodes (3): api, frontDeskWorkspace, ownerWorkspace
 
-### Community 471 - "0015. Starter and Standard subscription plans"
+### Community 471 - "Continuous integration baseline"
 Cohesion: 0.40
-Nodes (5): 0015. Starter and Standard subscription plans, Consequences, Context, Decision, Related decisions
+Nodes (5): Backend pre-PR validation, Continuous integration baseline, Current local evidence, Full-gate enablement, Protected migration runs
 
 ### Community 472 - "Lessons"
 Cohesion: 0.50
@@ -2601,17 +2601,17 @@ Nodes (3): 10. What Should Be Public vs Private, Private, Public
 Cohesion: 0.67
 Nodes (3): 7. Reservation Confirmation, Confirmation State, Purpose
 
-### Community 512 - "workspace-access.test.ts"
+### Community 512 - "0011. One Standard plan during the pilot"
 Cohesion: 0.40
-Nodes (3): api, frontDeskWorkspace, ownerWorkspace
+Nodes (5): 0011. One Standard plan during the pilot, Consequences, Context, Decision, Related decisions
 
-### Community 513 - "onboarding.dto.ts"
-Cohesion: 0.67
-Nodes (3): OwnerOnboardingContextDTO, PublicOnboarding, OwnerOnboardingRecord
+### Community 513 - "0014. Standard plan price"
+Cohesion: 0.40
+Nodes (5): 0014. Standard plan price, Consequences, Context, Decision, Related decisions
 
-### Community 542 - "reservations-page.test.tsx"
-Cohesion: 0.13
-Nodes (12): actorContext, anonymousHold, api, clerk, navigation, reservation, reservationDetailRecord, returnedDetailRecord (+4 more)
+### Community 542 - "clothing-page.test.tsx"
+Cohesion: 0.20
+Nodes (7): api, category, clerk, defaultSummary, firstItem, navigation, secondItem
 
 ### Community 543 - "Pilot operation (free tier, no separate worker)"
 Cohesion: 0.22
@@ -2621,9 +2621,9 @@ Nodes (9): Addresses, Background work without a worker service, One-time setup, 
 Cohesion: 0.33
 Nodes (6): 1. What this notice covers, 2. Categories, 3. Your choices, 4. Keep this notice accurate, Drezivo Cookie Notice, References
 
-### Community 545 - "Drezivo Home"
-Cohesion: 0.50
-Nodes (4): Canonical specifications, Current truth, Drezivo Home, Start here
+### Community 545 - "guest-renter-steps-image.tsx"
+Cohesion: 0.60
+Nodes (4): GuestRenterStepsImage(), load(), parseGuestMediaUrl(), readMediaGrant()
 
 ### Community 546 - "Clothing Availability Timeline — Backend"
 Cohesion: 0.50
@@ -2633,13 +2633,9 @@ Nodes (4): API boundary, Authority and query shape, Clothing Availability Timeli
 Cohesion: 0.26
 Nodes (7): guestRenterStepsMediaUrl(), publicStorefrontMediaUrl(), staffFileDocumentUrl(), staffFileMediaUrl(), DISPLAYABLE_PURPOSES, MediaAudience, storefrontMediaUrlMapper
 
-### Community 567 - "2026-09-17"
-Cohesion: 0.50
-Nodes (3): 2026-09-17, Completed, Durable conclusions
-
-### Community 568 - "2026-09-16"
-Cohesion: 0.50
-Nodes (4): 2026-09-16, Completed, Deferred, Durable conclusions
+### Community 570 - "read-excel-file"
+Cohesion: 0.22
+Nodes (8): productVariant, fittingAppointment, fittingCapacitySlot, fittingLine, fittingSettings, fittingSlotAllocation, timestampTzRange, customer
 
 ### Community 571 - "Drezivo Legal and Trust Documentation"
 Cohesion: 0.40
@@ -2649,41 +2645,45 @@ Nodes (5): Drezivo Legal and Trust Documentation, Internal governance documents,
 Cohesion: 0.40
 Nodes (5): Development, Drezivo documentation, Legal drafts, License, Second Brain
 
+### Community 664 - "vitest@^5.0.3"
+Cohesion: 0.50
+Nodes (3): 2026-09-17, Completed, Durable conclusions
+
 ### Community 665 - "Git and delivery workflow — AUTO-LOADED"
 Cohesion: 0.25
 Nodes (7): Before editing anything, Commit messages — Conventional Commits, enforced by commitlint, Cross-repo changes, Git and delivery workflow — AUTO-LOADED, Never, Reporting, Stop before committing
 
 ### Community 666 - "lint-staged"
+Cohesion: 0.50
+Nodes (3): Dashboard Overview Data Integration, Decision and scope, Evidence
+
+### Community 675 - "recovery-availability-hint.test.ts"
+Cohesion: 0.27
+Nodes (9): datesBetween(), formatDate(), formatDuration(), localDate(), recoveryAvailabilityHint(), calendar(), day(), nextDay() (+1 more)
+
+### Community 686 - "lint-staged"
 Cohesion: 0.67
 Nodes (3): lint-staged, *.{json,md,yml,yaml}, *.{ts,tsx}
 
-### Community 667 - "readOperationalCalendarEvents"
-Cohesion: 0.67
-Nodes (3): readOperationalCalendarEvents(), Backend Phase BE-1 — Reservation pickup and return projection, Backend Phase BE-2 — Fitting schedule projection
-
-### Community 668 - "Drezivo Second Brain"
-Cohesion: 0.67
-Nodes (3): Drezivo Second Brain, Maintenance, Sharing safely
-
 ## Knowledge Gaps
 - **3 isolated node(s):** `./tsconfig.json`, `RFC-4180`, `./tsconfig.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4826 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4827 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **181 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `api()` connect `api` to `Drezivo — Technical Requirements Document`, `API Response Envelope and Consumer Update`, `Drezivo team development handbook`, `On-call checklist`, `Contributing to `app``, `Code Quality`, `Monorepo Workspace Map`, `Decisions`, `Environments`, `shared/errors.ts`, `error`, `Git and delivery workflow — AUTO-LOADED`, `Drezivo — Technical Requirements Document`, `Security incident: leaked credential`, `Code Quality`, `Historical setup checklist, superseded`, `Contributing to `web``, `Contributing to `api``, `Contributing to `contracts``, `Storefront, Storefront CMS, and Settings Checklist`, `0006. Consolidate the Drezivo workspaces into one monorepo`, `Git and delivery workflow — AUTO-LOADED`, `Db`, `Continuous integration baseline`, `Stage a branch for testing`, `Code Quality`, `Code Quality`, `Operating Model.md`, `Drezivo Root Repository Architecture`, `Lessons`, `Git and delivery workflow — AUTO-LOADED`, `Drezivo — Product and Architecture Pack`, `Git and delivery workflow — AUTO-LOADED`, `Drezivo onboarding`, `Git and delivery workflow — AUTO-LOADED`, `Git and delivery workflow — AUTO-LOADED`, `build`, `Git and delivery workflow — AUTO-LOADED`, `Contributing to `docs``, `Rentivo project memory`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `api()` connect `api` to `Drezivo — Technical Requirements Document`, `fittings.ts`, `On-call checklist`, `Contributing to `app``, `Drezivo team development handbook`, `Code Quality`, `Decisions`, `Environments`, `error`, `Git and delivery workflow — AUTO-LOADED`, `Drezivo — Technical Requirements Document`, `Code Quality`, `Historical setup checklist, superseded`, `Contributing to `web``, `Contributing to `api``, `Contributing to `contracts``, `Storefront, Storefront CMS, and Settings Checklist`, `0006. Consolidate the Drezivo workspaces into one monorepo`, `Monorepo Workspace Map`, `Db`, `shared/errors.ts`, `HIGH (P0) — owner workspace transactional core`, `Stage a branch for testing`, `Code Quality`, `Code Quality`, `Operating Model.md`, `Drezivo Root Repository Architecture`, `Continuous integration baseline`, `Drezivo — Product and Architecture Pack`, `Git and delivery workflow — AUTO-LOADED`, `Git and delivery workflow — AUTO-LOADED`, `Drezivo onboarding`, `Git and delivery workflow — AUTO-LOADED`, `Git and delivery workflow — AUTO-LOADED`, `add-clothing-page.test.tsx`, `build`, `Git and delivery workflow — AUTO-LOADED`, `Contributing to `docs``, `Rentivo project memory`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `withTenantTransaction()` (e.g. with `Already built — do not redo` and `Authority and how to use this checklist`) actually correct?**
   _`withTenantTransaction()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./tsconfig.json`, `RFC-4180`, `./tsconfig.json` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `fittings.service.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08888888888888889 - nodes in this community are weakly interconnected._
-- **Why does `withTenantTransaction()` connect `withTenantTransaction` to `fittings.service.ts`, `reservations.review.service.ts`, `pg`, `files.service.ts`, `catalogue-asset-lifecycle-route.test.ts`, `StateConflictError`, `reservations.quote.ts`, `storefront-cms.service.ts`, `catalogue-import-route.test.ts`, `shared/errors.ts`, `drezivo-api.ts`, `guest-booking.service.ts`, `catalogue-archive-clothing-route.test.ts`, `storefront-guest-booking.test.ts`, `reservation-create.test.ts`, `clothing-availability-timeline.test.ts`, `storefront.service.ts`, `fittings.finance.service.ts`, `fittings.mutation.service.ts`, `settings.service.ts`, `email-notifications.ts`, `membership-invitations.service.ts`, `ForbiddenError`, `operations.controller.ts`, `operations.service.ts`, `catalogue-read-model.test.ts`, `payment-methods.service.ts`, `catalogue-edit-clothing-route.test.ts`, `client.ts`, `Reservations V1 End-to-End Checklist`, `catalogue-add-clothing-route.test.ts`, `PermissionCode`, `clerk.routes.ts`, `client.ts`, `members.service.ts`, `integration/dashboard-overview.test.ts`, `reservations.repository.ts`, `fittings.command.service.ts`, `customers.service.ts`, `ValidationError`, `billing-payments.service.ts`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `withTenantTransaction` be split into smaller, more focused modules?**
-  _Cohesion score 0.03384567613724577 - nodes in this community are weakly interconnected._
-- **Why does `ValidationError` connect `ValidationError` to `fittings.service.ts`, `reservations.review.service.ts`, `files.service.ts`, `fittings.controller.ts`, `StateConflictError`, `reservations.quote.ts`, `storefront-cms.service.ts`, `shared/errors.ts`, `drezivo-api.ts`, `guest-booking.service.ts`, `reservation-create.test.ts`, `catalogue.read.repository.ts`, `fittings.finance.service.ts`, `fittings.mutation.service.ts`, `settings.service.ts`, `entitlements.service.ts`, `membership-invitations.service.ts`, `clerk.adapter.ts`, `ForbiddenError`, `operations.controller.ts`, `operations.service.ts`, `app.ts`, `payment-methods.service.ts`, `operations.repository.ts`, `client.ts`, `operator-plan-change.service.ts`, `tenancy.repository.ts`, `PermissionCode`, `reservations.command.service.ts`, `clerk.routes.ts`, `members.service.ts`, `checkout-rules.ts`, `IdempotencyKeyReusedError`, `reservations.repository.ts`, `fittings.command.service.ts`, `customers.service.ts`, `clerk.schemas.ts`, `onboarding.persistence.ts`, `billing-payments.service.ts`, `fittings.repository.ts`, `fittings.routes.ts`?**
+  _Cohesion score 0.03650442477876106 - nodes in this community are weakly interconnected._
+- **Why does `withTenantTransaction()` connect `withTenantTransaction` to `fittings.service.ts`, `StateConflictError`, `ValidationError`, `files.service.ts`, `reservation-phase0-integrity.test.ts`, `StateConflictError`, `reservations.quote.ts`, `storefront-cms.service.ts`, `catalogue-archive-clothing-route.test.ts`, `requireTestDatabaseUrl`, `reservation-list-read-model.test.ts`, `client.ts`, `guest-booking.service.ts`, `reservation-create.test.ts`, `catalogue-add-clothing-route.test.ts`, `storefront.service.ts`, `fittings.finance.service.ts`, `fittings.mutation.service.ts`, `settings.service.ts`, `catalogue-asset-lifecycle-route.test.ts`, `email-notifications.ts`, `membership-invitations.service.ts`, `catalogue-files.test.ts`, `shared/errors.ts`, `ref_vitest`, `payment-methods.service.ts`, `operations.repository.ts`, `catalogue-edit-clothing-route.test.ts`, `customers.controller.ts`, `storefront-guest-booking.test.ts`, `integration/dashboard-overview.test.ts`, `catalogue-import-route.test.ts`, `clerk.routes.ts`, `pg`, `members.service.ts`, `customers.service.ts`, `clothing-availability-timeline.test.ts`, `reservations.repository.ts`, `fittings.command.service.ts`, `catalogue-scale-bounds.test.ts`, `drezivo-api.ts`, `billing-payments.service.ts`, `Reservations V1 End-to-End Checklist`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Should `StateConflictError` be split into smaller, more focused modules?**
+  _Cohesion score 0.044415584415584415 - nodes in this community are weakly interconnected._
+- **Why does `ValidationError` connect `ValidationError` to `fittings.service.ts`, `withTenantTransaction`, `StateConflictError`, `pg`, `files.service.ts`, `StateConflictError`, `reservations.quote.ts`, `storefront-cms.service.ts`, `internal-operator.routes.ts`, `checkout-rules.ts`, `guest-booking.service.ts`, `reservation-create.test.ts`, `storefront.service.ts`, `catalogue.read.repository.ts`, `fittings.finance.service.ts`, `fittings.mutation.service.ts`, `settings.service.ts`, `entitlements.service.ts`, `membership-invitations.service.ts`, `clerk.adapter.ts`, `operations.service.ts`, `shared/errors.ts`, `ref_vitest`, `payment-methods.service.ts`, `operations.repository.ts`, `customers.controller.ts`, `tenancy.repository.ts`, `reservations.command.service.ts`, `clerk.routes.ts`, `customers.routes.ts`, `members.service.ts`, `customers.service.ts`, `IdempotencyKeyReusedError`, `reservations.repository.ts`, `customers.repository.ts`, `clerk.schemas.ts`, `drezivo-api.ts`, `onboarding.persistence.ts`, `billing-payments.service.ts`?**
   _High betweenness centrality (0.029) - this node is a cross-community bridge._
