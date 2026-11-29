@@ -1,17 +1,17 @@
 # Graph Report - atomic-staff-reservations  (2026-11-30)
 
 ## Corpus Check
-- 1597 files · ~1,158,057 words
+- 1597 files · ~1,158,286 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 50 file(s) not represented in the graph (top: (none) 28, .jsonc 5, .example 4)
 
 ## Summary
-- 11380 nodes · 28891 edges · 672 communities (491 shown, 181 thin omitted)
+- 11380 nodes · 28892 edges · 672 communities (491 shown, 181 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 645 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f436f34e`
+- Built from commit: `af94a547`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

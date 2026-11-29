@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import {
   dashboardOverviewResponse,
   successEnvelope,
+  staffReservationAtomicCreateResponse,
   type CustomerId,
   type FileObjectId,
   type PaymentMethodId,
@@ -112,7 +113,8 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
 
   it('creates one non-expiring staff reservation for sequential and concurrent retries', async () => {
     const seed = await seedWorkspace('org_atomic_staff_retry', 'user_atomic_staff_retry', 'manual_qr');
-    const { customer: _customer, ...booking } = await createRequest(seed);
+    const { customer: existingCustomer, ...booking } = await createRequest(seed);
+    void existingCustomer;
     const input = { booking, customer: walkInCustomer('Atomic Staff Customer'), terms_accepted: true as const };
     const context = reviewContext(seed, 'req-atomic-staff', 'idem-atomic-staff');
     const concurrent = await Promise.all([
@@ -123,9 +125,10 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
     expect(concurrent[0]?.status).toBe(201);
     const created = concurrent[0];
     if (!created?.body.success) throw new Error('Expected atomic staff reservation.');
+    const reservationId = created.body.data.reservation.id;
     expect(created.body.data.reservation).toMatchObject({ status: 'pending_confirmation', hold_expires_at: null });
     expect(await createAtomicStaffReservation(context, input)).toEqual(created);
-    const state = await reservationReviewState(seed, created.body.data.reservation.id);
+    const state = await reservationReviewState(seed, reservationId);
     expect(state.allocation.is_blocking).toBe(true);
     const counts = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
       const result = await client.query<{ reservations: number; customers: number }>(
@@ -138,7 +141,7 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
     const schedule = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
       const result = await client.query<{ deadline: Date | null }>(
         `SELECT hold_expires_at AS deadline FROM reservation WHERE tenant_id = $1 AND id = $2`,
-        [seed.tenantId, created.body.data.reservation.id],
+        [seed.tenantId, reservationId],
       );
       return requireRow(result.rows, 'atomic staff deadline');
     });
@@ -147,7 +150,8 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
 
   it('allows only one of two staff reservations competing for the same garment', async () => {
     const seed = await seedWorkspace('org_atomic_staff_race', 'user_atomic_staff_race', 'manual_qr');
-    const { customer: _customer, ...booking } = await createRequest(seed);
+    const { customer: existingCustomer, ...booking } = await createRequest(seed);
+    void existingCustomer;
     const input = { booking, customer: walkInCustomer('Race Customer'), terms_accepted: true as const };
     const results = await Promise.all([
       createAtomicStaffReservation(reviewContext(seed, 'req-race-a', 'idem-race-a'), input),
@@ -167,7 +171,8 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
 
   it('quotes without claiming inventory and rejects old hold clients before atomic submission', async () => {
     const seed = await seedWorkspace('org_atomic_staff_route', 'user_atomic_staff_route', 'manual_qr');
-    const { customer: _customer, ...booking } = await createRequest(seed);
+    const { customer: existingCustomer, ...booking } = await createRequest(seed);
+    void existingCustomer;
     useClerk(seed);
     const app = createApp();
     const quote = await request(app).post('/api/v1/reservations/staff-quote').send(booking);
@@ -182,12 +187,14 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
     const created = await request(app).post('/api/v1/reservations/staff-bookings').set('Idempotency-Key', 'new-staff-client')
       .send({ booking, customer: walkInCustomer('Atomic Route Customer'), terms_accepted: true });
     expect(created.status).toBe(201);
-    expect(created.body.data.reservation).toMatchObject({ status: 'pending_confirmation', hold_expires_at: null });
+    const createdData = successEnvelope(staffReservationAtomicCreateResponse).parse(created.body).data;
+    expect(createdData.reservation).toMatchObject({ status: 'pending_confirmation', hold_expires_at: null });
   });
 
   it('rolls back the entire reservation when a staged receipt is invalid', async () => {
     const seed = await seedWorkspace('org_atomic_receipt_rollback', 'user_atomic_receipt_rollback', 'manual_qr');
-    const { customer: _customer, ...booking } = await createRequest(seed);
+    const { customer: existingCustomer, ...booking } = await createRequest(seed);
+    void existingCustomer;
     const result = await createAtomicStaffReservation(
       reviewContext(seed, 'req-atomic-receipt', 'idem-atomic-receipt'),
       { booking, customer: walkInCustomer('Must Roll Back'), terms_accepted: true,
@@ -216,7 +223,8 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
         [seed.tenantId, existing.id],
       );
     });
-    const { customer: _customer, ...booking } = await createRequest(seed);
+    const { customer: existingCustomer, ...booking } = await createRequest(seed);
+    void existingCustomer;
     const result = await createAtomicStaffReservation(
       reviewContext(seed, 'req-atomic-conflict', 'idem-atomic-conflict'),
       { booking, customer: walkInCustomer('Must Not Persist'), terms_accepted: true },
