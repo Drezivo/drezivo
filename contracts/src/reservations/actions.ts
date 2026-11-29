@@ -10,7 +10,7 @@ import { customerId, fileObjectId, paymentId, paymentReceiptId } from '../common
 import { moneyString } from '../common/money';
 import { instantInterval, isoInstant } from '../common/time';
 import { physicalAssetReadiness } from '../catalogue/staff';
-import { staffReservationCustomerInput } from './hold';
+import { staffReservationCreateRequest, staffReservationCustomerInput } from './hold';
 import { reservationSummary, staffReservationCompletionCustomer } from './reservation';
 
 const versionedAction = z
@@ -124,6 +124,21 @@ export const staffReservationCompleteResponse = z
     }
   });
 export type StaffReservationCompleteResponse = z.infer<typeof staffReservationCompleteResponse>;
+
+/** One complete staff booking intent; inventory is claimed only when this is submitted. */
+export const staffReservationAtomicCreateRequest = z.object({
+  booking: staffReservationCreateRequest.refine((value) => value.customer === undefined, {
+    message: 'Customer details must be supplied in the customer field.',
+  }),
+  customer: staffReservationSubmissionCustomerInput,
+  terms_accepted: z.literal(true),
+  cash_collection: staffReservationCompleteRequest.shape.cash_collection,
+  receipt_file_id: fileObjectId.optional(),
+}).strict();
+export type StaffReservationAtomicCreateRequest = z.infer<typeof staffReservationAtomicCreateRequest>;
+
+export const staffReservationAtomicCreateResponse = staffReservationCompleteResponse;
+export type StaffReservationAtomicCreateResponse = z.infer<typeof staffReservationAtomicCreateResponse>;
 
 /** pending_confirmation -> confirmed; finance verification remains a separate authority. */
 export const reservationConfirmRequest = versionedAction;

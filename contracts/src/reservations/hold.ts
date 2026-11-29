@@ -13,6 +13,7 @@ import { instantInterval, isoDate } from '../common/time';
 import {
   fulfillmentMethod,
   reservationSummary,
+  reservationMoneySnapshot,
   staffCustomerEmail,
   staffCustomerDetails,
   staffCustomerPhone,
@@ -188,6 +189,13 @@ export const staffReservationCreateRequest = staffReservationCreateBase
     }
   });
 export type StaffReservationCreateRequest = z.infer<typeof staffReservationCreateRequest>;
+
+/** Advisory quote; a later booking recomputes all amounts and availability. */
+export const staffReservationDraftQuoteResponse = z.object({
+  price_snapshot: reservationMoneySnapshot,
+  payment_instructions: paymentInstructions,
+}).strict();
+export type StaffReservationDraftQuoteResponse = z.infer<typeof staffReservationDraftQuoteResponse>;
 
 export const staffReservationCreateResponse = z
   .object({

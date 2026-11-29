@@ -93,6 +93,7 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
     getReservationPaymentReceipts,
     verifyReservationPayment,
   } = await import('../../src/modules/reservations/reservations.service.js');
+  const { createAtomicStaffReservation } = await import('../../src/modules/reservations/reservations.atomic.service.js');
   const { submitReservationForConfirmation } =
     await import('../../src/modules/reservations/reservations.review.service.js');
   const { expireDueHoldsForAllTenants } = await import('../../src/worker/handlers/hold-expirer.js');
@@ -109,9 +110,134 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
   afterEach(async () => resetTestDatabase(adminUrl));
   afterAll(async () => closePool());
 
+  it('creates one non-expiring staff reservation for sequential and concurrent retries', async () => {
+    const seed = await seedWorkspace('org_atomic_staff_retry', 'user_atomic_staff_retry', 'manual_qr');
+    const { customer: _customer, ...booking } = await createRequest(seed);
+    const input = { booking, customer: walkInCustomer('Atomic Staff Customer'), terms_accepted: true as const };
+    const context = reviewContext(seed, 'req-atomic-staff', 'idem-atomic-staff');
+    const concurrent = await Promise.all([
+      createAtomicStaffReservation(context, input),
+      createAtomicStaffReservation(context, input),
+    ]);
+    expect(concurrent[0]).toEqual(concurrent[1]);
+    expect(concurrent[0]?.status).toBe(201);
+    const created = concurrent[0];
+    if (!created?.body.success) throw new Error('Expected atomic staff reservation.');
+    expect(created.body.data.reservation).toMatchObject({ status: 'pending_confirmation', hold_expires_at: null });
+    expect(await createAtomicStaffReservation(context, input)).toEqual(created);
+    const state = await reservationReviewState(seed, created.body.data.reservation.id);
+    expect(state.allocation.is_blocking).toBe(true);
+    const counts = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const result = await client.query<{ reservations: number; customers: number }>(
+        `SELECT (SELECT count(*)::int FROM reservation WHERE tenant_id = $1) AS reservations,
+                (SELECT count(*)::int FROM customer WHERE tenant_id = $1) AS customers`, [seed.tenantId],
+      );
+      return requireRow(result.rows, 'atomic reservation counts');
+    });
+    expect(counts).toEqual({ reservations: 1, customers: 1 });
+    const schedule = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const result = await client.query<{ deadline: Date | null }>(
+        `SELECT hold_expires_at AS deadline FROM reservation WHERE tenant_id = $1 AND id = $2`,
+        [seed.tenantId, created.body.data.reservation.id],
+      );
+      return requireRow(result.rows, 'atomic staff deadline');
+    });
+    expect(schedule.deadline).toBeNull();
+  });
+
+  it('allows only one of two staff reservations competing for the same garment', async () => {
+    const seed = await seedWorkspace('org_atomic_staff_race', 'user_atomic_staff_race', 'manual_qr');
+    const { customer: _customer, ...booking } = await createRequest(seed);
+    const input = { booking, customer: walkInCustomer('Race Customer'), terms_accepted: true as const };
+    const results = await Promise.all([
+      createAtomicStaffReservation(reviewContext(seed, 'req-race-a', 'idem-race-a'), input),
+      createAtomicStaffReservation(reviewContext(seed, 'req-race-b', 'idem-race-b'), input),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([201, 409]);
+    const counts = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const rows = await client.query<{ reservations: number; customers: number; allocations: number }>(
+        `SELECT (SELECT count(*)::int FROM reservation WHERE tenant_id = $1) AS reservations,
+                (SELECT count(*)::int FROM customer WHERE tenant_id = $1) AS customers,
+                (SELECT count(*)::int FROM asset_allocation WHERE tenant_id = $1 AND is_blocking) AS allocations`, [seed.tenantId],
+      );
+      return requireRow(rows.rows, 'atomic race counts');
+    });
+    expect(counts).toEqual({ reservations: 1, customers: 1, allocations: 1 });
+  });
+
+  it('quotes without claiming inventory and rejects old hold clients before atomic submission', async () => {
+    const seed = await seedWorkspace('org_atomic_staff_route', 'user_atomic_staff_route', 'manual_qr');
+    const { customer: _customer, ...booking } = await createRequest(seed);
+    useClerk(seed);
+    const app = createApp();
+    const quote = await request(app).post('/api/v1/reservations/staff-quote').send(booking);
+    expect(quote.status).toBe(200);
+    const before = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const result = await client.query<{ count: number }>(`SELECT count(*)::int AS count FROM reservation WHERE tenant_id = $1`, [seed.tenantId]);
+      return requireRow(result.rows, 'quote count').count;
+    });
+    expect(before).toBe(0);
+    const oldClient = await request(app).post('/api/v1/reservations').set('Idempotency-Key', 'old-staff-client').send(booking);
+    expect(oldClient.status).toBe(409);
+    const created = await request(app).post('/api/v1/reservations/staff-bookings').set('Idempotency-Key', 'new-staff-client')
+      .send({ booking, customer: walkInCustomer('Atomic Route Customer'), terms_accepted: true });
+    expect(created.status).toBe(201);
+    expect(created.body.data.reservation).toMatchObject({ status: 'pending_confirmation', hold_expires_at: null });
+  });
+
+  it('rolls back the entire reservation when a staged receipt is invalid', async () => {
+    const seed = await seedWorkspace('org_atomic_receipt_rollback', 'user_atomic_receipt_rollback', 'manual_qr');
+    const { customer: _customer, ...booking } = await createRequest(seed);
+    const result = await createAtomicStaffReservation(
+      reviewContext(seed, 'req-atomic-receipt', 'idem-atomic-receipt'),
+      { booking, customer: walkInCustomer('Must Roll Back'), terms_accepted: true,
+        receipt_file_id: '00000000-0000-4000-8000-000000000999' as FileObjectId },
+    );
+    expect(result.status).toBe(409);
+    const counts = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const rows = await client.query<{ reservations: number; customers: number; allocations: number }>(
+        `SELECT (SELECT count(*)::int FROM reservation WHERE tenant_id = $1) AS reservations,
+                (SELECT count(*)::int FROM customer WHERE tenant_id = $1) AS customers,
+                (SELECT count(*)::int FROM asset_allocation WHERE tenant_id = $1) AS allocations`, [seed.tenantId],
+      );
+      return requireRow(rows.rows, 'atomic receipt rollback counts');
+    });
+    expect(counts).toEqual({ reservations: 0, customers: 0, allocations: 0 });
+  });
+
+  it('does not create a customer or reservation when another hold owns the garment', async () => {
+    const seed = await seedWorkspace('org_atomic_staff_conflict', 'user_atomic_staff_conflict', 'manual_qr');
+    const existing = await createWalkInHold(seed, 'atomic-conflict');
+    // Mark the competing hold as storefront-originated; it uses the shared allocator.
+    await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      await client.query(
+        `INSERT INTO guest_access_token (tenant_id, reservation_id, token_hash, expires_at)
+         VALUES ($1, $2, 'test-storefront-hash', statement_timestamp() + interval '1 hour')`,
+        [seed.tenantId, existing.id],
+      );
+    });
+    const { customer: _customer, ...booking } = await createRequest(seed);
+    const result = await createAtomicStaffReservation(
+      reviewContext(seed, 'req-atomic-conflict', 'idem-atomic-conflict'),
+      { booking, customer: walkInCustomer('Must Not Persist'), terms_accepted: true },
+    );
+    expect(result.status).toBe(409);
+    const state = await reservationReviewState(seed, existing.id);
+    expect(state.allocation.is_blocking).toBe(true);
+    const counts = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const resultCount = await client.query<{ reservations: number; customers: number }>(
+        `SELECT (SELECT count(*)::int FROM reservation WHERE tenant_id = $1) AS reservations,
+                (SELECT count(*)::int FROM customer WHERE tenant_id = $1) AS customers`, [seed.tenantId],
+      );
+      return requireRow(resultCount.rows, 'atomic conflict counts');
+    });
+    expect(counts).toEqual({ reservations: 1, customers: 0 });
+  });
+
   it('submits immutable QR evidence before the original hold deadline, extends only to the bounded review deadline, and replays safely', async () => {
     const seed = await seedWorkspace('org_rsv030_submit', 'user_rsv030_submit', 'manual_qr');
     const held = await createHold(seed, 'submit');
+    await markStorefrontHold(seed, held.id);
     const receiptId = await attachAcceptedReceipt(seed, held, -1);
 
     const first = await submitReservation(
@@ -158,6 +284,7 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
   it('never shortens the original 15-minute garment hold when pickup is sooner than the review window', async () => {
     const seed = await seedWorkspace('org_rsv030_short_pickup', 'user_rsv030_short_pickup', 'cash');
     const held = await createHold(seed, 'short-pickup');
+    await markStorefrontHold(seed, held.id);
 
     await withTenantTransaction(seed.tenantId, seed.principalId, (client) =>
       client.query(
@@ -3519,6 +3646,16 @@ describe('RSV-030/031/032/041/050 reservation lifecycle commands', async () => {
         rail,
         permissions,
       };
+    });
+  }
+
+  async function markStorefrontHold(seed: ReviewSeed, reservationId: string): Promise<void> {
+    await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      await client.query(
+        `INSERT INTO guest_access_token (tenant_id, reservation_id, token_hash, expires_at)
+         VALUES ($1, $2, $3, statement_timestamp() + interval '1 hour')`,
+        [seed.tenantId, reservationId, `test-storefront-${reservationId}`],
+      );
     });
   }
 

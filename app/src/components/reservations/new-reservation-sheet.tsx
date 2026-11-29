@@ -28,6 +28,9 @@ import type {
   ClothingListItem,
   CustomerId,
   CustomerDetailResponse,
+  FileObjectId,
+  StaffReservationCreateRequest,
+  StaffReservationDraftQuoteResponse,
   PaymentInstructions,
   PaymentMethodId,
   PermissionCode,
@@ -86,7 +89,7 @@ import { recoveryAvailabilityHint } from "./recovery-availability-hint";
 
 const PRODUCT_LIMIT = 5;
 
-type Step = "select" | "held" | "done";
+type Step = "select" | "details" | "held" | "done";
 type CustomerMode = "new" | "existing";
 
 type HeldState = {
@@ -161,6 +164,13 @@ export function NewReservationSheet({
   const receiptGuard = useSubmitGuard();
 
   const [step, setStep] = useState<Step>("select");
+  const [draft, setDraft] = useState<{
+    booking: StaffReservationCreateRequest;
+    quote: StaffReservationDraftQuoteResponse;
+    lines: Array<{ key: string; name: string; availability: StaffReservationAvailabilityCheckResponse | null | undefined }>;
+  } | null>(null);
+  const [draftReceiptId, setDraftReceiptId] = useState<FileObjectId | null>(null);
+  const draftSubmitRef = useRef(false);
   const [notice, setNotice] = useState<{
     tone: "info" | "success" | "attention";
     text: string;
@@ -241,6 +251,7 @@ export function NewReservationSheet({
   }, [receiptPreviewUrl]);
 
   const stageReceiptFile = (file: File | null) => {
+    setDraftReceiptId(null);
     setReceiptFile(file);
     setReceiptPreviewUrl(file?.type.startsWith("image/") ? URL.createObjectURL(file) : null);
     setReceiptAttached(false);
@@ -409,7 +420,7 @@ export function NewReservationSheet({
     ? new Date(held.reservation.hold_expires_at).getTime() - now
     : null;
   const holdExpired = serverExpired || (holdRemainingMs !== null && holdRemainingMs <= 0);
-  const pastDueBooking = Boolean(held && Date.parse(held.reservation.due_at) < now);
+  const pastDueBooking = Boolean((held?.reservation.due_at ?? draft?.booking.requested_interval.end) && Date.parse((held?.reservation.due_at ?? draft!.booking.requested_interval.end)) < now);
   const tenantId = useVerifiedActorContext()?.tenant.id ?? null;
   const heldId = held?.reservation.id ?? null;
   const liveHold = step === "held" && heldId !== null && !holdExpired;
@@ -857,7 +868,7 @@ export function NewReservationSheet({
     if (selectedCustomerId) return;
     if (
       !open ||
-      step !== "held" ||
+      (step !== "held" && step !== "details") ||
       customerMode !== "existing" ||
       isCustomerSearchTooShort ||
       isCustomerSearchPending ||
@@ -890,7 +901,7 @@ export function NewReservationSheet({
   ]);
 
   useEffect(() => {
-    if (!open || step !== "held" || customerMode !== "existing" || !selectedCustomerId) {
+    if (!open || (step !== "held" && step !== "details") || customerMode !== "existing" || !selectedCustomerId) {
       setCustomerProfileLoading(false);
       return;
     }
@@ -1022,6 +1033,8 @@ export function NewReservationSheet({
     cancelGuard.resetIntent();
     receiptGuard.resetIntent();
     setStep("select");
+    setDraft(null);
+    setDraftReceiptId(null);
     setNotice(null);
     setSearch("");
     setPickupDate("");
@@ -1221,6 +1234,7 @@ export function NewReservationSheet({
   };
 
   const requestClose = (nextOpen: boolean) => {
+    if (!nextOpen && (reserveGuard.isSubmitting || completeGuard.isSubmitting || receiptGuard.isSubmitting || draftSubmitRef.current)) return;
     if (!nextOpen && step === "held" && held && !holdExpired) {
       setNotice({
         tone: "attention",
@@ -1276,7 +1290,7 @@ export function NewReservationSheet({
       return;
     }
 
-    const request = {
+    const common = {
       requested_interval: requestedInterval,
       ...(eventDate ? { event_date: eventDate } : {}),
       fulfillment_method: fulfillmentMethod,
@@ -1284,50 +1298,28 @@ export function NewReservationSheet({
       return_time_unspecified: timesOptional && !dueTime,
       payment_method_id: paymentMethodId,
     };
-    const result = await reserveGuard.submit((idempotencyKey) =>
-      createDrezivoApiClient(getToken).createStaffReservation(
-        rebookFrom
-          ? {
-              ...request,
-              variant_id: rebookLines[0]!.variantId,
-              lines: rebookLines.map((line) => ({ variant_id: line.variantId })),
-            }
-          : {
-              ...request,
-              variant_id: primaryGarment!.variantId as ProductVariantId,
-              ...(extrasReadiness.variantIds.length > 0
-                ? { additional_variant_ids: extrasReadiness.variantIds }
-                : {}),
-            },
-        idempotencyKey
-      )
-    );
+    const booking: StaffReservationCreateRequest = rebookFrom
+      ? { ...common, variant_id: rebookLines[0]!.variantId, lines: rebookLines.map((line) => ({ variant_id: line.variantId })) }
+      : { ...common, variant_id: primaryGarment!.variantId as ProductVariantId,
+          ...(extrasReadiness.variantIds.length > 0 ? { additional_variant_ids: extrasReadiness.variantIds } : {}) };
+    const result = await reserveGuard.submit(() => createDrezivoApiClient(getToken).quoteStaffReservation(booking));
     if (!result) return;
-
-    setHeld({
-      reservation: result.data.reservation,
-      paymentInstructions: result.data.payment_instructions,
-    });
-    setCashAmountReceived(
-      minorUnitsToMajorInput(result.data.reservation.price_snapshot.due_now_minor)
-    );
+    const lines = rebookFrom
+      ? rebookLines.map((line) => ({ key: line.sourceLineId, name: line.name, availability: rebookAvailability[line.variantId] }))
+      : [primaryGarment, ...extraGarments].filter((garment): garment is AdditionalGarment => garment !== null)
+          .map((garment, index) => ({ key: garment.key, name: garment.name, availability: index === 0 ? exactAvailability : garment.availabilityCheck }));
+    setDraft({ booking, quote: result.data, lines });
+    setCashAmountReceived(minorUnitsToMajorInput(result.data.price_snapshot.due_now_minor));
     setReceiptFile(null);
+    setDraftReceiptId(null);
     setReceiptPreviewUrl(null);
     setReceiptAttached(false);
     setCompletionNextAction(null);
-    receiptGuard.resetIntent();
     setServerExpired(false);
-    setStep("held");
+    setStep("details");
     setNow(Date.now());
-    const reservedLineCount = rebookFrom
-      ? rebookLines.length
-      : extrasReadiness.variantIds.length + 1;
-    setNotice({
-      tone: "success",
-      text: `${reservedLineCount} ${reservedLineCount === 1 ? "garment" : "garments"} reserved. Finish the customer information before the hold expires.`,
-    });
-    reserveGuard.resetIntent();
-    onReservationChanged(result.data.reservation.id);
+    setNotice({ tone: "info", text: "The garment is not reserved yet. Availability is checked again when you submit." });
+
   };
 
   const uploadPaymentReceipt = async (): Promise<boolean> => {
@@ -1376,6 +1368,73 @@ export function NewReservationSheet({
   };
 
   const complete = async () => {
+    if (draft && step === "details") {
+      if (draftSubmitRef.current || !customerReady) return;
+      const customer = buildCustomerInput({
+        customerMode, selectedCustomerId, fullName, phone, email, address,
+        profile: currentCustomerProfile, socialMedia, notes,
+      });
+      if (!customer) {
+        setNotice({ tone: "attention", text: "Complete the customer details before reserving." });
+        return;
+      }
+      const amount = majorInputToMinorUnits(cashAmountReceived);
+      const due = BigInt(draft.quote.price_snapshot.due_now_minor);
+      const isCash = draft.quote.payment_instructions.rail === "cash";
+      if (due > 0n && isCash && (amount === null || BigInt(amount) < due)) {
+        setNotice({ tone: "attention", text: "Cash received must cover the amount due." });
+        return;
+      }
+      draftSubmitRef.current = true;
+      try {
+        let receiptId = draftReceiptId;
+        if (receiptFile && !receiptId) {
+          const uploaded = await receiptGuard.submit(async (key) => {
+            if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(receiptFile.type)) {
+              throw new Error("Payment receipt must be JPEG, PNG, WebP, or PDF.");
+            }
+            if (receiptFile.size > 10 * 1024 * 1024) throw new Error("Payment receipt must be 10 MB or smaller.");
+            const client = createDrezivoApiClient(getToken);
+            const authorized = await client.authorizeUpload({
+              purpose: "payment_receipt",
+              content_type: receiptFile.type as "image/jpeg" | "image/png" | "image/webp" | "application/pdf",
+              byte_size: receiptFile.size,
+              sha256: await fileSha256Base64(receiptFile),
+            }, key);
+            await uploadAuthorizedFile(authorized.data, receiptFile, "The payment receipt upload did not finish successfully.");
+            const finalized = await client.finalizeUpload(authorized.data.file_id, key);
+            return finalized.data.file.file_id;
+          });
+          if (!uploaded) return;
+          receiptId = uploaded;
+          setDraftReceiptId(uploaded);
+        }
+        const result = await completeGuard.submit((key) => createDrezivoApiClient(getToken).createAtomicStaffReservation({
+          booking: draft.booking,
+          customer,
+          terms_accepted: true,
+          ...(isCash && due > 0n && amount ? { cash_collection: { amount_tendered_minor: amount } } : {}),
+          ...(receiptId ? { receipt_file_id: receiptId } : {}),
+        }, key));
+        if (!result) return;
+        setHeld({ reservation: result.data.reservation, paymentInstructions: draft.quote.payment_instructions });
+        setReceiptAttached(Boolean(receiptId));
+        setReceiptPreviewUrl(null);
+        setCompletionNextAction(result.data.next_action);
+        setStep("done");
+        onReservationChanged(result.data.reservation.id);
+        setNotice({ tone: result.data.completion_state === "pending_confirmation" ? "info" : "success", text:
+          result.data.completion_state === "pending_confirmation"
+            ? result.data.next_action === "payment_verification" ? "Reservation saved. Payment verification required." : "Reservation saved. Merchant review required."
+            : result.data.completion_state === "completed"
+              ? result.data.next_action === "payment_verification" ? "Reservation recorded as completed. Payment remains to be verified." : "Reservation recorded as completed."
+              : isCash && due > 0n ? `Reservation confirmed. Cash payment of ${formatMinorMoney(result.data.reservation.price_snapshot.due_now_minor, result.data.reservation.price_snapshot.currency)} was recorded.` : "Reservation confirmed."
+        });
+      } finally {
+        draftSubmitRef.current = false;
+      }
+      return;
+    }
     if (!held || holdExpired) return;
     if (!customerReady) {
       setNotice({
@@ -1579,17 +1638,25 @@ export function NewReservationSheet({
     ) {
       setAvailabilityReloadVersion((value) => value + 1);
     }
-    if (apiError.status < 500 || apiError.requestId) guard.resetIntent();
+    if (apiError.status < 500 && apiError.status !== 408 && apiError.status !== 429) guard.resetIntent();
   };
 
-  const cashTenderedMinor = held ? majorInputToMinorUnits(cashAmountReceived) : null;
+  const display = held ?? (draft ? {
+    reservation: {
+      id: null,
+      reference_code: "Not yet reserved",
+      status: "draft",
+      due_at: draft.booking.requested_interval.end,
+      hold_expires_at: null,
+      price_snapshot: draft.quote.price_snapshot,
+    },
+    paymentInstructions: draft.quote.payment_instructions,
+  } : null);
+  const cashTenderedMinor = display ? majorInputToMinorUnits(cashAmountReceived) : null;
   const cashChangeDueMinor =
-    held &&
-    cashTenderedMinor !== null &&
-    BigInt(cashTenderedMinor) >= BigInt(held.reservation.price_snapshot.due_now_minor)
-      ? (
-          BigInt(cashTenderedMinor) - BigInt(held.reservation.price_snapshot.due_now_minor)
-        ).toString()
+    display && cashTenderedMinor !== null &&
+    BigInt(cashTenderedMinor) >= BigInt(display.reservation.price_snapshot.due_now_minor)
+      ? (BigInt(cashTenderedMinor) - BigInt(display.reservation.price_snapshot.due_now_minor)).toString()
       : null;
 
   return (
@@ -1601,7 +1668,7 @@ export function NewReservationSheet({
         <header className="border-b border-dashboard-border px-5 py-5 pr-14">
           <SheetTitle className="text-lg">New Reservation</SheetTitle>
           <SheetDescription className="mt-1">
-            Check availability, reserve the garment, then finish the customer details.
+            Check availability, enter customer details, then reserve the garment.
           </SheetDescription>
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 text-xs sm:flex sm:gap-2">
             <StepBadge
@@ -1611,13 +1678,13 @@ export function NewReservationSheet({
               label="Check availability"
             />
             <span className="text-center text-dashboard-muted">→</span>
-            <StepBadge active={false} done={step !== "select"} number="2" label="Reserve" />
+            <StepBadge active={step === "details" || step === "held"} done={step === "done"} number="2" label="Customer details" />
             <span className="text-center text-dashboard-muted">→</span>
             <StepBadge
-              active={step === "held"}
+              active={false}
               done={step === "done"}
               number="3"
-              label="Complete"
+              label="Reserve"
             />
           </div>
           {notice ? <Notice tone={notice.tone} text={notice.text} /> : null}
@@ -1630,7 +1697,7 @@ export function NewReservationSheet({
                 <SectionTitle icon={Shirt} title="Items in the new reservation" />
                 <p className="mt-1 text-xs text-dashboard-muted">
                   Copied from {rebookFrom.referenceCode}. Dates, availability, and prices are
-                  checked again before a new hold is created.
+                  checked again before the reservation is submitted.
                 </p>
                 <div className="mt-3 space-y-2">
                   {rebookLines.map((line) => {
@@ -2323,21 +2390,21 @@ export function NewReservationSheet({
                   )
                 }
               >
-                {reserveGuard.isSubmitting ? "Reserving…" : "Reserve"}
+                {reserveGuard.isSubmitting ? "Checking…" : "Continue"}
               </Button>
             </div>
           </div>
-        ) : held ? (
+        ) : display ? (
           <div className="space-y-5 p-5">
             <div className="rounded-lg border border-dashboard-border bg-dashboard-active/50 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-dashboard-muted">Reservation</p>
+                  <p className="text-xs text-dashboard-muted">{step === "details" ? "Reservation preview" : "Reservation"}</p>
                   <p className="font-semibold text-dashboard-navy">
-                    {held.reservation.reference_code}
+                    {display.reservation.reference_code}
                   </p>
                 </div>
-                {step === "held" && held.reservation.hold_expires_at ? (
+                {step === "held" && display.reservation.hold_expires_at ? (
                   <Badge
                     variant="outline"
                     className={cn(holdExpired && "border-red-300 text-red-700")}
@@ -2349,7 +2416,7 @@ export function NewReservationSheet({
                   </Badge>
                 ) : (
                   <Badge variant="outline" className="capitalize">
-                    {held.reservation.status.replace(/_/g, " ")}
+                    {display.reservation.status.replace(/_/g, " ")}
                   </Badge>
                 )}
               </div>
@@ -2357,22 +2424,22 @@ export function NewReservationSheet({
                 <SummaryValue
                   label="Rental"
                   value={formatMinorMoney(
-                    held.reservation.price_snapshot.rental_total_minor,
-                    held.reservation.price_snapshot.currency
+                    display.reservation.price_snapshot.rental_total_minor,
+                    display.reservation.price_snapshot.currency
                   )}
                 />
                 <SummaryValue
                   label="Deposit"
                   value={formatMinorMoney(
-                    held.reservation.price_snapshot.security_required_minor,
-                    held.reservation.price_snapshot.currency
+                    display.reservation.price_snapshot.security_required_minor,
+                    display.reservation.price_snapshot.currency
                   )}
                 />
                 <SummaryValue
                   label="Due now"
                   value={formatMinorMoney(
-                    held.reservation.price_snapshot.due_now_minor,
-                    held.reservation.price_snapshot.currency
+                    display.reservation.price_snapshot.due_now_minor,
+                    display.reservation.price_snapshot.currency
                   )}
                 />
               </div>
@@ -2380,7 +2447,20 @@ export function NewReservationSheet({
                 <p className="text-sm font-semibold text-dashboard-navy">
                   Garments in this reservation
                 </p>
-                {heldLines ? (
+                {step === "details" ? (
+                  <div className="mt-2 divide-y divide-dashboard-border">
+                    {(draft?.lines ?? []).map((line) => (
+                      <div key={line.key} className="flex flex-wrap items-start justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                        <p className="font-medium text-dashboard-navy">{line.name}</p>
+                        {line.availability ? <div className="text-right text-xs text-dashboard-muted">
+                          <p>Rental {formatMinorMoney(line.availability.rental_preview.rental_total_minor, line.availability.rental_preview.currency)}</p>
+                          <p className="mt-0.5">Deposit {formatMinorMoney(line.availability.pricing.security_deposit_minor, line.availability.pricing.currency)}</p>
+                        </div> : null}
+                      </div>
+                    ))}
+                    <p className="pt-2 text-xs text-dashboard-muted">Availability and price are checked again when you reserve.</p>
+                  </div>
+                ) : heldLines ? (
                   <div className="mt-2 divide-y divide-dashboard-border">
                     {heldLines.map((line) => (
                       <div
@@ -2427,14 +2507,14 @@ export function NewReservationSheet({
                 <div className="flex items-center justify-between gap-3 text-xs text-dashboard-muted">
                   <div>
                     <span className="font-medium text-dashboard-navy">
-                      {held.paymentInstructions.method_name}
+                      {display.paymentInstructions.method_name}
                     </span>
-                    {held.paymentInstructions.destination_note
-                      ? ` · ${held.paymentInstructions.destination_note}`
+                    {display.paymentInstructions.destination_note
+                      ? ` · ${display.paymentInstructions.destination_note}`
                       : ""}
-                    {held.paymentInstructions.material_url ? (
+                    {display.paymentInstructions.material_url ? (
                       <a
-                        href={held.paymentInstructions.material_url}
+                        href={display.paymentInstructions.material_url}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="ml-2 font-medium text-dashboard-accent underline underline-offset-2"
@@ -2445,7 +2525,7 @@ export function NewReservationSheet({
                   </div>
                 </div>
 
-                {held.paymentInstructions.rail === "cash" ? (
+                {display.paymentInstructions.rail === "cash" ? (
                   <div className="mt-3 grid gap-3">
                     <Field label="Cash received">
                       <div className="relative">
@@ -2468,12 +2548,12 @@ export function NewReservationSheet({
                           Change due:{" "}
                           {formatMinorMoney(
                             cashChangeDueMinor,
-                            held.reservation.price_snapshot.currency
+                            display.reservation.price_snapshot.currency
                           )}
                         </p>
                       ) : null}
                     </Field>
-                    {step === "held" ? (
+                    {(step === "held" || step === "details") ? (
                       <p className="text-xs text-dashboard-muted">
                         Confirming records this cash as received.
                       </p>
@@ -2484,7 +2564,7 @@ export function NewReservationSheet({
                     <p className="text-xs text-dashboard-muted">
                       {receiptAttached
                         ? "The receipt is attached to this reservation. Staff must still verify the payment."
-                        : step === "held"
+                        : (step === "held" || step === "details")
                           ? "Receipts are optional. A selected receipt stays on this device until you submit for verification. Staff can verify the payment manually without one."
                           : "No receipt was attached. Receipts are optional; staff can verify the payment manually."}
                     </p>
@@ -2493,7 +2573,7 @@ export function NewReservationSheet({
                         Receipt attached{receiptFile ? <>: {receiptFile.name}</> : null}. Payment
                         will still require staff verification before confirmation.
                       </p>
-                    ) : step === "held" ? (
+                    ) : (step === "held" || step === "details") ? (
                       <div className="flex flex-wrap items-center gap-3">
                         {receiptFile ? (
                           <div className="flex flex-col items-start gap-1">
@@ -2553,7 +2633,7 @@ export function NewReservationSheet({
               </div>
             </div>
 
-            {step === "held" && !holdExpired ? (
+            {(step === "held" || step === "details") && !holdExpired ? (
               <>
                 <section>
                   <SectionTitle icon={UserRound} title="Customer" />
@@ -2925,8 +3005,8 @@ export function NewReservationSheet({
                   </p>
                 ) : null}
                 {pastDueBooking &&
-                held.paymentInstructions.rail === "cash" &&
-                BigInt(held.reservation.price_snapshot.due_now_minor) > 0n ? (
+                display.paymentInstructions.rail === "cash" &&
+                BigInt(display.reservation.price_snapshot.due_now_minor) > 0n ? (
                   <p className="text-xs text-dashboard-muted">
                     Enter the cash received before recording this past booking as Completed.
                   </p>
@@ -2935,18 +3015,19 @@ export function NewReservationSheet({
                 <div className="flex flex-wrap justify-between gap-2 border-t border-dashboard-border pt-4">
                   <Button
                     type="button"
-                    variant="danger"
+                    variant={step === "details" ? "secondary" : "danger"}
                     disabled={
                       cancelGuard.isSubmitting ||
                       completeGuard.isSubmitting ||
                       receiptGuard.isSubmitting
                     }
                     onClick={() => {
+                      if (step === "details") { setStep("select"); setNotice(null); return; }
                       setCancelDialogError(null);
                       setCancelDialogOpen(true);
                     }}
                   >
-                    Cancel Hold
+                    {step === "details" ? "Back" : "Cancel Hold"}
                   </Button>
                   <Button
                     type="button"
@@ -2955,11 +3036,11 @@ export function NewReservationSheet({
                       cancelGuard.isSubmitting ||
                       receiptGuard.isSubmitting ||
                       !customerReady ||
-                      (BigInt(held.reservation.price_snapshot.due_now_minor) > 0n &&
-                        (held.paymentInstructions.rail === "cash"
+                      (BigInt(display.reservation.price_snapshot.due_now_minor) > 0n &&
+                        (display.paymentInstructions.rail === "cash"
                           ? cashTenderedMinor === null ||
                             BigInt(cashTenderedMinor) <
-                              BigInt(held.reservation.price_snapshot.due_now_minor)
+                              BigInt(display.reservation.price_snapshot.due_now_minor)
                           : false))
                     }
                     onClick={() =>
@@ -2970,15 +3051,17 @@ export function NewReservationSheet({
                       ? "Uploading receipt…"
                       : completeGuard.isSubmitting
                         ? "Completing…"
-                      : pastDueBooking
-                        ? "Record as Completed"
-                        : held.paymentInstructions.rail === "cash"
-                          ? "Confirm Reservation"
-                          : "Submit for Verification"}
+                      : step === "details"
+                        ? (pastDueBooking ? "Record as Completed" : "Reserve")
+                        : pastDueBooking
+                          ? "Record as Completed"
+                          : display.paymentInstructions.rail === "cash"
+                            ? "Confirm Reservation"
+                            : "Submit for Verification"}
                   </Button>
                 </div>
               </>
-            ) : step === "held" ? (
+            ) : (step === "held" || step === "details") ? (
               <div className="flex justify-end">
                 <Button type="button" onClick={reset}>
                   Start over
@@ -2992,7 +3075,8 @@ export function NewReservationSheet({
                 <Button
                   type="button"
                   onClick={() => {
-                    const id = held.reservation.id;
+                    const id = held?.reservation.id;
+                    if (!id) return;
                     reset();
                     onOpenChange(false);
                     onViewReservation(id);

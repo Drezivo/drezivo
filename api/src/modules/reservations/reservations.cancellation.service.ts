@@ -8,6 +8,7 @@ import {
 } from '@drezivo/contracts';
 
 import { withTenantTransaction } from '../../db/client.js';
+import { reservationDeadlineElapsed } from './reservations.deadline.js';
 import {
   HoldExpiredError,
   IdempotencyKeyReusedError,
@@ -112,7 +113,7 @@ export async function cancelReservationByStaff(
 
       if (
         (reservation.status === 'held' || reservation.status === 'pending_confirmation') &&
-        deadlineElapsed(reservation)
+        reservationDeadlineElapsed(reservation)
       ) {
         await expireInsteadOfCancel(
           client,
@@ -234,13 +235,6 @@ function assertCancellableAllocation(
   ) {
     throw new StateConflictError('Every reservation line must have exactly one cancellable blocking allocation.');
   }
-}
-
-function deadlineElapsed(reservation: LockedReservationReviewRow): boolean {
-  return (
-    reservation.hold_expires_at === null ||
-    reservation.hold_expires_at.getTime() <= reservation.database_now.getTime()
-  );
 }
 
 async function expireInsteadOfCancel(
