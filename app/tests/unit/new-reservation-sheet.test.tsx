@@ -31,6 +31,9 @@ const api = vi.hoisted(() => ({
   authorizeUpload: vi.fn(),
   finalizeUpload: vi.fn(),
   createStaffReservation: vi.fn(),
+  quoteStaffReservation: vi.fn(),
+  createAtomicStaffReservation: vi.fn(),
+  getReservationHold: vi.fn(),
   getCatalogueClothing: vi.fn(),
   getCatalogueClothingDetail: vi.fn(),
   getBusinessHours: vi.fn(),
@@ -458,7 +461,9 @@ describe("NewReservationSheet", () => {
   afterEach(() => vi.useRealTimers());
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    window.localStorage.clear();
+    window.sessionStorage.clear();
     let receiptPreviewCounter = 0;
     Object.assign(URL, {
       createObjectURL: vi.fn(() => `blob:receipt-${++receiptPreviewCounter}`),
@@ -508,6 +513,15 @@ describe("NewReservationSheet", () => {
     });
     api.getReservationDetail.mockResolvedValue(heldDetailResponse);
     api.createStaffReservation.mockResolvedValue({ data: heldResponse, requestId: "req-hold" });
+    api.quoteStaffReservation.mockImplementation((input: { payment_method_id: string }) => {
+      const source = input.payment_method_id === ids.gcashPaymentMethod ? gcashHeldResponse : heldResponse;
+      return Promise.resolve({ data: { price_snapshot: source.reservation.price_snapshot, payment_instructions: source.payment_instructions }, requestId: "req-quote" });
+    });
+    api.createAtomicStaffReservation.mockImplementation((input: { booking: { payment_method_id: string } }) => Promise.resolve({
+      data: input.booking.payment_method_id === ids.gcashPaymentMethod ? gcashPendingResponse : confirmedResponse,
+      requestId: "req-atomic",
+    }));
+    api.getReservationHold.mockResolvedValue({ data: heldResponse, requestId: "req-legacy-hold" });
     api.completeStaffReservation.mockResolvedValue({
       data: confirmedResponse,
       requestId: "req-complete",
@@ -518,10 +532,34 @@ describe("NewReservationSheet", () => {
     });
   });
 
+  it("quotes without holding inventory and reserves only after customer details", async () => {
+    const { props } = renderSheet();
+    await fillDatesAndSelectProduct();
+    const next = screen.getByRole("button", { name: "Continue" });
+    await waitFor(() => expect(next).toBeEnabled());
+    fireEvent.click(next);
+    await waitFor(() => expect(api.quoteStaffReservation).toHaveBeenCalledTimes(1));
+    expect(api.createStaffReservation).not.toHaveBeenCalled();
+    expect(api.createAtomicStaffReservation).not.toHaveBeenCalled();
+    expect(await screen.findByText("Not yet reserved")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Walk-in Customer" } });
+    fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "09171234567" } });
+    fireEvent.change(screen.getByLabelText("Address"), { target: { value: "123 Test Street" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "walkin@example.test" } });
+    const reserve = screen.getByRole("button", { name: "Reserve" });
+    await waitFor(() => expect(reserve).toBeEnabled());
+    fireEvent.click(reserve);
+    await waitFor(() => expect(api.createAtomicStaffReservation).toHaveBeenCalledTimes(1));
+    expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
+      customer: expect.objectContaining({ source: "new" }), terms_accepted: true,
+    }), expect.any(String));
+    expect(props.onReservationChanged).toHaveBeenCalledWith(ids.reservation);
+  });
+
   it("selects distinct sizes of one style, highlights the style, and reserves each variant once", async () => {
     renderSheet();
     await fillDatesAndSelectProduct();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Reserve" })).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).not.toBeDisabled());
     expect(screen.getByRole("button", { name: /Choose Emerald Gown/i }).textContent).toContain(
       "1 selected"
     );
@@ -539,18 +577,16 @@ describe("NewReservationSheet", () => {
         expect.objectContaining({ variant_id: ids.secondVariant })
       )
     );
-    await waitFor(() => expect(screen.getByRole("button", { name: "Reserve" })).not.toBeDisabled());
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
-      expect(api.createStaffReservation).toHaveBeenCalledWith(
+      expect(api.quoteStaffReservation).toHaveBeenCalledWith(
         expect.objectContaining({
           variant_id: ids.variant,
           additional_variant_ids: [ids.secondVariant],
-        }),
-        expect.any(String)
-      )
+        }))
     );
-    expect(api.createStaffReservation).toHaveBeenCalledTimes(1);
+    expect(api.quoteStaffReservation).toHaveBeenCalledTimes(1);
     expect(await screen.findByText("Garments in this reservation")).toBeTruthy();
     expect(await screen.findAllByText("Emerald Gown")).toHaveLength(2);
     expect(await screen.findAllByText(/Rental ₱1,500/)).toHaveLength(2);
@@ -665,7 +701,7 @@ describe("NewReservationSheet", () => {
       expect(
         screen.getByRole("button", { name: /Remove Emerald Gown · M · Emerald/i })
       ).toBeVisible();
-      expect(screen.getByRole("button", { name: "Reserve" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     });
     expect(
       screen.queryByText("Select a variant to view its rental calendar.")
@@ -915,10 +951,10 @@ describe("NewReservationSheet", () => {
       },
     });
 
-    const reserve = await screen.findByRole("button", { name: "Reserve" });
+    const reserve = await screen.findByRole("button", { name: "Continue" });
     await waitFor(() => expect(reserve).toBeEnabled());
     fireEvent.click(reserve);
-    await screen.findByText("RSV-WALKIN-001");
+    await screen.findByText("Not yet reserved");
     await waitFor(() => expect(screen.getByLabelText("Phone")).toHaveValue("09179998888"));
     expect(screen.getByLabelText("Email")).toHaveValue("beasaved@example.test");
     expect(screen.getByLabelText("Address")).toHaveValue("Old reservation address");
@@ -971,18 +1007,16 @@ describe("NewReservationSheet", () => {
     expect(screen.queryByRole("button", { name: /add another dress/i })).toBeNull();
 
     await waitFor(() => expect(api.getStaffReservationAvailabilityCheck).toHaveBeenCalledTimes(2));
-    fireEvent.click(await screen.findByRole("button", { name: "Reserve" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
 
     await waitFor(() =>
-      expect(api.createStaffReservation).toHaveBeenCalledWith(
+      expect(api.quoteStaffReservation).toHaveBeenCalledWith(
         expect.objectContaining({
           variant_id: ids.variant,
           lines: [{ variant_id: ids.variant }, { variant_id: secondVariant }],
           fulfillment_method: "delivery",
           event_date: "2027-03-13",
-        }),
-        expect.any(String)
-      )
+        }))
     );
   });
 
@@ -1081,7 +1115,7 @@ describe("NewReservationSheet", () => {
       "Could not complete this reservation action. Please try again."
     );
     await waitFor(() => expect(api.getStaffReservationAvailabilityCheck).toHaveBeenCalled());
-    expect(screen.getByRole("button", { name: "Reserve" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(api.createStaffReservation).not.toHaveBeenCalled();
   });
 
@@ -1283,7 +1317,7 @@ describe("NewReservationSheet", () => {
     );
     expect(screen.queryByText(/preparation/i)).not.toBeInTheDocument();
     expect(api.getStaffReservationAvailabilityCheck).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Reserve" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
 
   it("accepts the owner's example: pickup on Day 1, return on Day 3 is a 3-day rental", async () => {
@@ -1339,10 +1373,10 @@ describe("NewReservationSheet", () => {
     const { props } = renderSheet();
     await fillDatesAndSelectProduct();
 
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() =>
-      expect(api.createStaffReservation).toHaveBeenCalledWith(
+      expect(api.quoteStaffReservation).toHaveBeenCalledWith(
         {
           variant_id: ids.variant,
           requested_interval: {
@@ -1354,32 +1388,27 @@ describe("NewReservationSheet", () => {
           pickup_time_unspecified: false,
           return_time_unspecified: false,
           payment_method_id: ids.paymentMethod,
-        },
-        expect.any(String)
-      )
+        })
     );
-    expect(api.createStaffReservation.mock.calls[0]![0]).not.toHaveProperty("customer");
-    expect(await screen.findByText("RSV-WALKIN-001")).toBeVisible();
-    expect(screen.getByText(/Garment reserved for/i)).toBeVisible();
+    expect(api.quoteStaffReservation.mock.calls[0]![0]).not.toHaveProperty("customer");
+    expect(await screen.findByText("Not yet reserved")).toBeVisible();
+    expect(screen.getByText(/not reserved yet/i)).toBeVisible();
     expect(screen.getByText("₱2,000")).toBeVisible();
 
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Walk-in Customer" } });
     fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "09171234567" } });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "123 Test Street" } });
-    const confirm = screen.getByRole("button", { name: "Confirm Reservation" });
+    const confirm = screen.getByRole("button", { name: "Reserve" });
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "invalid-email" } });
     expect(screen.getByText("Enter a valid email address.")).toBeVisible();
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "walkin@example.test" } });
     expect(confirm).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm Reservation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
 
     await waitFor(() =>
-      expect(api.completeStaffReservation).toHaveBeenCalledWith(
-        ids.reservation,
-        {
-          version: 1,
+      expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
           terms_accepted: true,
           customer: {
             source: "new",
@@ -1391,9 +1420,7 @@ describe("NewReservationSheet", () => {
             },
           },
           cash_collection: { amount_tendered_minor: "200000" },
-        },
-        expect.any(String)
-      )
+        }), expect.any(String))
     );
     expect(
       await screen.findByText("Reservation confirmed. Cash payment of ₱2,000 was recorded.")
@@ -1428,18 +1455,16 @@ describe("NewReservationSheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Select Oct 10 to Oct 13" }));
     setPickerTime("Pickup time", "10", "00", "AM");
     await waitFor(() => expect(api.getStaffReservationAvailabilityCheck).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByRole("button", { name: "Reserve" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled());
 
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
-      expect(api.createStaffReservation).toHaveBeenCalledWith(
+      expect(api.quoteStaffReservation).toHaveBeenCalledWith(
         expect.objectContaining({
           fulfillment_method: "pickup",
           pickup_time_unspecified: false,
           return_time_unspecified: true,
-        }),
-        expect.any(String)
-      )
+        }))
     );
   });
 
@@ -1454,13 +1479,14 @@ describe("NewReservationSheet", () => {
       }),
       requestId: "req-past-due-hold",
     });
-    api.completeStaffReservation.mockResolvedValueOnce({
+    api.createAtomicStaffReservation.mockResolvedValueOnce({
       data: completedResponse,
       requestId: "req-past-due-complete",
     });
     renderSheet();
     await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    vi.setSystemTime(new Date("2026-10-14T00:00:00.000Z"));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     expect(
       await screen.findByText(
@@ -1492,22 +1518,17 @@ describe("NewReservationSheet", () => {
     expect(
       await screen.findByText("Reservation recorded as completed. Payment remains to be verified.")
     ).toBeVisible();
-    expect(api.completeStaffReservation).toHaveBeenCalledWith(
-      ids.reservation,
-      expect.objectContaining({
-        version: 1,
+    expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
         terms_accepted: true,
         cash_collection: { amount_tendered_minor: "200000" },
-      }),
-      expect.any(String)
-    );
+      }), expect.any(String));
   });
 
   it("keeps new-customer phone input numeric and capped at exactly 11 digits", async () => {
     renderSheet();
     await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-    await screen.findByText("RSV-WALKIN-001");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Not yet reserved");
 
     const phoneInput = screen.getByLabelText("Phone");
     expect(phoneInput).toHaveAttribute("maxlength", "11");
@@ -1532,13 +1553,11 @@ describe("NewReservationSheet", () => {
     await fillDatesAndSelectProduct();
 
     fireEvent.click(screen.getByRole("button", { name: /GCash/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() =>
-      expect(api.createStaffReservation).toHaveBeenCalledWith(
-        expect.objectContaining({ payment_method_id: ids.gcashPaymentMethod }),
-        expect.any(String)
-      )
+      expect(api.quoteStaffReservation).toHaveBeenCalledWith(
+        expect.objectContaining({ payment_method_id: ids.gcashPaymentMethod }))
     );
   });
 
@@ -1565,8 +1584,8 @@ describe("NewReservationSheet", () => {
     renderSheet();
     await fillDatesAndSelectProduct();
     fireEvent.click(screen.getByRole("button", { name: /GCash/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-    await screen.findByText("RSV-WALKIN-001");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Not yet reserved");
 
     expect(
       screen.getByText(/Receipts are optional/i)
@@ -1618,15 +1637,12 @@ describe("NewReservationSheet", () => {
     });
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "123 Test Street" } });
 
-    const submit = screen.getByRole("button", { name: "Submit for Verification" });
+    const submit = screen.getByRole("button", { name: "Reserve" });
     expect(submit).toBeEnabled();
     fireEvent.click(submit);
 
     await waitFor(() =>
-      expect(api.completeStaffReservation).toHaveBeenCalledWith(
-        ids.reservation,
-        {
-          version: 1,
+      expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
           terms_accepted: true,
           customer: {
             source: "new",
@@ -1637,9 +1653,7 @@ describe("NewReservationSheet", () => {
               address: "123 Test Street",
             },
           },
-        },
-        expect.any(String)
-      )
+        }), expect.any(String))
     );
     expect(api.authorizeUpload).not.toHaveBeenCalled();
     expect(api.attachReservationPaymentReceipt).not.toHaveBeenCalled();
@@ -1665,8 +1679,8 @@ describe("NewReservationSheet", () => {
       data: gcashHeldResponse,
       requestId: "req-hold-gcash",
     });
-    api.completeStaffReservation.mockRejectedValueOnce(new Error("Temporary completion failure"));
-    api.completeStaffReservation.mockResolvedValue({
+    api.createAtomicStaffReservation.mockRejectedValueOnce(new Error("Temporary completion failure"));
+    api.createAtomicStaffReservation.mockResolvedValue({
       data: gcashPendingResponse,
       requestId: "req-complete-gcash",
     });
@@ -1693,8 +1707,8 @@ describe("NewReservationSheet", () => {
     renderSheet();
     await fillDatesAndSelectProduct();
     fireEvent.click(screen.getByRole("button", { name: /GCash/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-    await screen.findByText("RSV-WALKIN-001");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Not yet reserved");
     fireEvent.change(screen.getByLabelText("Full name"), {
       target: { value: "Walk-in GCash Customer" },
     });
@@ -1713,22 +1727,22 @@ describe("NewReservationSheet", () => {
     expect(api.authorizeUpload).not.toHaveBeenCalled();
     expect(fileUpload.uploadAuthorizedFile).not.toHaveBeenCalled();
 
-    const submit = screen.getByRole("button", { name: "Submit for Verification" });
+    const submit = screen.getByRole("button", { name: "Reserve" });
     fireEvent.click(submit);
     await waitFor(() =>
       expect(fileUpload.uploadAuthorizedFile).toHaveBeenCalledTimes(1)
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Could not complete this reservation action");
-    expect(api.completeStaffReservation).not.toHaveBeenCalled();
+    expect(api.createAtomicStaffReservation).not.toHaveBeenCalled();
     expect(screen.getByText("receipt.png")).toBeVisible();
 
     fireEvent.click(submit);
-    await waitFor(() => expect(api.completeStaffReservation).toHaveBeenCalledTimes(1));
-    expect(screen.getByText(/Receipt attached: receipt\.png/)).toBeVisible();
+    await waitFor(() => expect(api.createAtomicStaffReservation).toHaveBeenCalledTimes(1));
+    expect(screen.getByText("receipt.png")).toBeVisible();
     expect(api.finalizeUpload).toHaveBeenCalledTimes(1);
-    expect(api.attachReservationPaymentReceipt).toHaveBeenCalledTimes(1);
-    expect(api.completeStaffReservation).toHaveBeenCalledTimes(1);
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:receipt-1");
+    expect(api.attachReservationPaymentReceipt).not.toHaveBeenCalled();
+    expect(api.createAtomicStaffReservation).toHaveBeenCalledTimes(1);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalledWith("blob:receipt-1");
     expect(api.authorizeUpload.mock.invocationCallOrder[1]).toBeLessThan(
       fileUpload.uploadAuthorizedFile.mock.invocationCallOrder[1] ?? Infinity
     );
@@ -1736,21 +1750,19 @@ describe("NewReservationSheet", () => {
       api.finalizeUpload.mock.invocationCallOrder[0] ?? Infinity
     );
     expect(api.finalizeUpload.mock.invocationCallOrder[0]).toBeLessThan(
-      api.attachReservationPaymentReceipt.mock.invocationCallOrder[0] ?? Infinity
-    );
-    expect(api.attachReservationPaymentReceipt.mock.invocationCallOrder[0]).toBeLessThan(
-      api.completeStaffReservation.mock.invocationCallOrder[0] ?? Infinity
+      api.createAtomicStaffReservation.mock.invocationCallOrder[0] ?? Infinity
     );
 
     fireEvent.click(submit);
-    await waitFor(() => expect(api.completeStaffReservation).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(api.createAtomicStaffReservation).toHaveBeenCalledTimes(2));
     expect(screen.getByText("Reservation saved. Payment verification required.")).toBeVisible();
     expect(api.authorizeUpload).toHaveBeenCalledTimes(2);
     expect(fileUpload.uploadAuthorizedFile).toHaveBeenCalledTimes(2);
     expect(api.finalizeUpload).toHaveBeenCalledTimes(1);
-    expect(api.attachReservationPaymentReceipt).toHaveBeenCalledTimes(1);
-    expect(api.completeStaffReservation).toHaveBeenCalledTimes(2);
+    expect(api.attachReservationPaymentReceipt).not.toHaveBeenCalled();
+    expect(api.createAtomicStaffReservation).toHaveBeenCalledTimes(2);
     expect(screen.getByText(/Receipt attached: receipt\.png/)).toBeVisible();
+    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:receipt-1"));
   });
 
   it("stops before creating a reservation when no single physical piece is free for the exact times", async () => {
@@ -1770,7 +1782,7 @@ describe("NewReservationSheet", () => {
         /Emerald Gown · M · Emerald is not available for the exact pickup and return times/i
       )
     ).toBeVisible();
-    expect(screen.getByRole("button", { name: "Reserve" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(api.createStaffReservation).not.toHaveBeenCalled();
   });
 
@@ -1800,8 +1812,8 @@ describe("NewReservationSheet", () => {
     );
     renderSheet();
     await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-    await screen.findByText("RSV-WALKIN-001");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Not yet reserved");
 
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Maria" } });
     fireEvent.click(await screen.findByRole("button", { name: /Maria Existing/i }));
@@ -1818,13 +1830,10 @@ describe("NewReservationSheet", () => {
     fireEvent.change(screen.getByLabelText("Address"), { target: { value: "2 Updated Street" } });
     fireEvent.change(screen.getByLabelText("Social media (optional)"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Customer notes (optional)"), { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm Reservation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
 
     await waitFor(() =>
-      expect(api.completeStaffReservation).toHaveBeenCalledWith(
-        ids.reservation,
-        {
-          version: 1,
+      expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
           terms_accepted: true,
           customer: {
             source: "existing",
@@ -1840,9 +1849,7 @@ describe("NewReservationSheet", () => {
             },
           },
           cash_collection: { amount_tendered_minor: "200000" },
-        },
-        expect.any(String)
-      )
+        }), expect.any(String))
     );
   });
 
@@ -1877,14 +1884,14 @@ describe("NewReservationSheet", () => {
     );
     renderSheet();
     await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-    await screen.findByText("RSV-WALKIN-001");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Not yet reserved");
 
     fireEvent.change(screen.getByLabelText("Full name"), {
       target: { value: "Addressless" },
     });
     fireEvent.click(await screen.findByRole("button", { name: /Addressless Existing/i }));
-    const complete = screen.getByRole("button", { name: "Confirm Reservation" });
+    const complete = screen.getByRole("button", { name: "Reserve" });
     await waitFor(() =>
       expect(screen.getByLabelText("Email")).toHaveValue("addressless@example.test")
     );
@@ -1898,10 +1905,7 @@ describe("NewReservationSheet", () => {
     fireEvent.click(complete);
 
     await waitFor(() =>
-      expect(api.completeStaffReservation).toHaveBeenCalledWith(
-        ids.reservation,
-        {
-          version: 1,
+      expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
           terms_accepted: true,
           customer: {
             source: "existing",
@@ -1917,9 +1921,7 @@ describe("NewReservationSheet", () => {
             },
           },
           cash_collection: { amount_tendered_minor: "200000" },
-        },
-        expect.any(String)
-      )
+        }), expect.any(String))
     );
   });
 
@@ -1997,8 +1999,8 @@ describe("NewReservationSheet", () => {
 
       renderSheet();
       await fillDatesAndSelectProduct();
-      fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-      await screen.findByText("RSV-WALKIN-001");
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await screen.findByText("Not yet reserved");
       fireEvent.change(screen.getByLabelText("Full name"), {
         target: { value: "Contact" },
       });
@@ -2006,7 +2008,7 @@ describe("NewReservationSheet", () => {
 
       expect(await screen.findByLabelText(missing)).toBeVisible();
       expect(screen.getByLabelText("Address")).toBeVisible();
-      const confirm = screen.getByRole("button", { name: "Confirm Reservation" });
+      const confirm = screen.getByRole("button", { name: "Reserve" });
       expect(confirm).toBeDisabled();
       fireEvent.change(screen.getByLabelText(missing), { target: { value: fill } });
       fireEvent.change(screen.getByLabelText("Address"), {
@@ -2016,23 +2018,18 @@ describe("NewReservationSheet", () => {
       fireEvent.click(confirm);
 
       await waitFor(() =>
-        expect(api.completeStaffReservation).toHaveBeenCalledWith(
-          ids.reservation,
-          {
-            version: 1,
+        expect(api.createAtomicStaffReservation).toHaveBeenCalledWith(expect.objectContaining({
             terms_accepted: true,
             customer: expectedCustomer,
             cash_collection: { amount_tendered_minor: "200000" },
-          },
-          expect.any(String)
-        )
+          }), expect.any(String))
       );
     }
   );
 
   it("refreshes advisory availability when Reserve loses the authoritative capacity race", async () => {
     const { DrezivoApiError } = await import("@/lib/drezivo-api");
-    api.createStaffReservation.mockRejectedValueOnce(
+    api.createAtomicStaffReservation.mockRejectedValueOnce(
       new DrezivoApiError("The last garment was reserved by another staff member.", {
         code: "CAPACITY_CONFLICT",
         status: 409,
@@ -2043,11 +2040,19 @@ describe("NewReservationSheet", () => {
     await fillDatesAndSelectProduct();
     const readsBeforeReserve = api.getStaffReservationAvailabilityCalendar.mock.calls.length;
 
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByText("Not yet reserved");
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Walk-in Customer" } });
+    fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "09171234567" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "walkin@example.test" } });
+    fireEvent.change(screen.getByLabelText("Address"), { target: { value: "123 Test Street" } });
     fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The last garment was reserved by another staff member."
     );
+    expect(screen.getByLabelText("Full name")).toHaveValue("Walk-in Customer");
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     await waitFor(() =>
       expect(api.getStaffReservationAvailabilityCalendar.mock.calls.length).toBeGreaterThan(
         readsBeforeReserve
@@ -2064,9 +2069,7 @@ describe("NewReservationSheet", () => {
         requestId: "req-expired",
       })
     );
-    renderSheet();
-    await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    renderSheet({ resumeReservationId: ids.reservation });
     await screen.findByText("RSV-WALKIN-001");
 
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Walk-in Customer" } });
@@ -2081,9 +2084,7 @@ describe("NewReservationSheet", () => {
   });
 
   it("explicitly cancels an active walk-in hold instead of waiting for expiry", async () => {
-    const { props } = renderSheet();
-    await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    const { props } = renderSheet({ resumeReservationId: ids.reservation });
     await screen.findByText("RSV-WALKIN-001");
 
     fireEvent.click(screen.getByRole("button", { name: "Cancel Hold" }));
@@ -2113,9 +2114,7 @@ describe("NewReservationSheet", () => {
   });
 
   it("saves the entered customer with hold cancellation", async () => {
-    const { props } = renderSheet();
-    await fillDatesAndSelectProduct();
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+    const { props } = renderSheet({ resumeReservationId: ids.reservation });
     await screen.findByText("RSV-WALKIN-001");
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Saved Walk-in" } });
     fireEvent.change(screen.getByLabelText("Email"), {

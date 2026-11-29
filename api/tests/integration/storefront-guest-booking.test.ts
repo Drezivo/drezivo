@@ -43,6 +43,7 @@ describe('storefront guest booking', async () => {
   const { storefrontCmsService: cms } = await import('../../src/modules/storefront-cms/storefront-cms.service.js');
   const { settingsService } = await import('../../src/modules/settings/settings.service.js');
   const { GuestBookingService } = await import('../../src/modules/guest-booking/guest-booking.service.js');
+  const { createAtomicStaffReservation } = await import('../../src/modules/reservations/reservations.atomic.service.js');
   const { guestTokenFor } = await import('../../src/shared/guest-token.js');
   const { verifyFileMediaGrant } = await import('../../src/modules/files/media-access-grants.js');
   const { serializeGuestAccessCookie } = await import('../../src/modules/guest-booking/guest-access-cookie.js');
@@ -436,6 +437,30 @@ describe('storefront guest booking', async () => {
       ),
     ).rejects.toMatchObject({ status: 409, code: 'INVALID_RESERVATION_TRANSITION' });
     expect((await getReservationDetail(ws.owner, reservation.id)).status).toBe('held');
+  });
+
+  it('allows only one winner when staff and a storefront customer reserve the same garment concurrently', async () => {
+    const ws = await liveStore('gv-staff-race');
+    const guest = holdRequest(ws, 'guest-race@example.test');
+    const results = await Promise.all([
+      booking.createReservation(ws.slug, { requestId: 'guest-race', idempotencyKey: 'guest-race-key' }, guest),
+      createAtomicStaffReservation(
+        { ...ws.owner, requestId: 'staff-race', idempotencyKey: 'staff-race-key' },
+        {
+          booking: { variant_id: guest.variant_id, requested_interval: guest.requested_interval,
+            fulfillment_method: guest.fulfillment_method, payment_method_id: guest.payment_method_id },
+          customer: { source: 'new', customer: { full_name: 'Staff Race Customer', phone: '09171234567',
+            email: 'staff-race@example.test', address: '12 Test Street' } },
+          terms_accepted: true,
+        },
+      ),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual([201, 409]);
+    const count = await admin.query<{ reservations: number; allocations: number }>(
+      `SELECT (SELECT count(*)::int FROM reservation WHERE tenant_id = $1) AS reservations,
+              (SELECT count(*)::int FROM asset_allocation WHERE tenant_id = $1 AND is_blocking) AS allocations`, [ws.tenantId],
+    );
+    expect(count.rows[0]).toEqual({ reservations: 1, allocations: 1 });
   });
 
   it('lets only one of two guests win the last garment for overlapping dates', async () => {

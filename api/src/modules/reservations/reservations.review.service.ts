@@ -25,7 +25,10 @@ import {
   type StaffReservationSubmissionCustomerInput,
 } from '@drezivo/contracts';
 
-import { withTenantTransaction } from '../../db/client.js';
+import type { PoolClient } from 'pg';
+
+import { withReservationTransaction } from './reservations.transaction.js';
+import { reservationDeadlineElapsed } from './reservations.deadline.js';
 import {
   HoldExpiredError,
   IdempotencyKeyReusedError,
@@ -96,6 +99,7 @@ export interface ReservationReviewReadContext {
   tenantId: string;
   branchId: string;
   principalId: string;
+  transaction?: PoolClient;
 }
 
 export interface ReservationReviewContext extends ReservationReviewReadContext {
@@ -113,7 +117,7 @@ export async function readReservationReviewSummary(
   context: ReservationReviewReadContext,
   reservationId: string,
 ): Promise<ReservationSummary> {
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const row = await readReservationMutationSummary(client, {
       tenantId: context.tenantId,
       branchId: context.branchId,
@@ -128,7 +132,7 @@ export async function readReservationPaymentStatus(
   context: ReservationReviewReadContext,
   reservationId: string,
 ): Promise<LockedReservationPaymentRow['status'] | null> {
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const payment = await lockReservationPaymentForReview(client, {
       tenantId: context.tenantId,
       reservationId,
@@ -143,9 +147,8 @@ export async function assertPastCashCollectionConfirmed(
   reservationId: string,
   cashCollectionConfirmed: boolean,
 ): Promise<PastCashCollectionRequirementRow> {
-  const requirement = await withTenantTransaction(
-    context.tenantId,
-    context.principalId,
+  const requirement = await withReservationTransaction(
+    context,
     async (client) =>
       readPastCashCollectionRequirement(client, {
         tenantId: context.tenantId,
@@ -183,7 +186,7 @@ export async function submitReservationForConfirmation(
     allow_missing_payment_evidence: options.allowMissingPaymentEvidence === true,
   });
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimReviewIdempotency(client, context, SUBMIT_OPERATION, payloadHash);
     const replay = replayOrThrow<ReservationSubmitResponse>(claim);
     if (replay) return replay;
@@ -210,7 +213,7 @@ export async function submitReservationForConfirmation(
       });
       assertCurrentBlockingAllocation(allocations);
 
-      if (deadlineElapsed(reservation)) {
+      if (reservationDeadlineElapsed(reservation)) {
         await expireLockedReview(client, context, reservation, reservationId);
         throw new HoldExpiredError('This reservation hold expired before submission completed.');
       }
@@ -305,6 +308,7 @@ export async function submitReservationForConfirmation(
         branchId: context.branchId,
         reservationId,
         version: request.version,
+        noExpiry: !reservation.is_online,
       });
       if (newVersion === null) {
         throw new StateConflictError('Reservation submission lost a concurrent state change.');
@@ -357,9 +361,8 @@ export async function completePastStaffReservation(
 
   // Avoid reserving this child idempotency key when the return time has not passed yet. Due time
   // is monotonic, and the final UPDATE below repeats the database-clock predicate atomically.
-  const eligibility = await withTenantTransaction(
-    context.tenantId,
-    context.principalId,
+  const eligibility = await withReservationTransaction(
+    context,
     async (client) => {
       const result = await client.query<{
         status: LockedReservationReviewRow['status'];
@@ -377,7 +380,7 @@ export async function completePastStaffReservation(
   );
   if (eligibility.status === 'pending_confirmation' && !eligibility.due_elapsed) return null;
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimReviewIdempotency(
       client,
       context,
@@ -473,7 +476,7 @@ export async function attachReservationPaymentReceipt(
   const request = parsed.data;
   const payloadHash = canonicalRequestHash({ reservation_id: reservationId, ...request });
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimReviewIdempotency(
       client,
       context,
@@ -490,7 +493,7 @@ export async function attachReservationPaymentReceipt(
           `Payment evidence cannot be attached while reservation is ${reservation.status}.`,
         );
       }
-      if (deadlineElapsed(reservation)) {
+      if (reservationDeadlineElapsed(reservation)) {
         throw new HoldExpiredError('This reservation deadline has expired.');
       }
 
@@ -570,7 +573,7 @@ export async function verifyReservationPaymentByStaff(
     allow_missing_payment_evidence: options.allowMissingPaymentEvidence === true,
   });
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimReviewIdempotency(
       client,
       context,
@@ -588,7 +591,7 @@ export async function verifyReservationPaymentByStaff(
         }
       } else {
         assertActionableState(reservation, request.version, 'pending_confirmation');
-        if (deadlineElapsed(reservation)) {
+        if (reservationDeadlineElapsed(reservation)) {
           await expireLockedReview(client, context, reservation, reservationId);
           throw new HoldExpiredError('The merchant review deadline has expired.');
         }
@@ -762,7 +765,7 @@ export async function confirmReservationByMerchant(
   const request = parsed.data;
   const payloadHash = canonicalRequestHash({ reservation_id: reservationId, ...request });
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimReviewIdempotency(client, context, CONFIRM_OPERATION, payloadHash);
     const replay = replayOrThrow<ReservationConfirmResponse>(claim);
     if (replay) return replay;
@@ -796,7 +799,7 @@ export async function confirmReservationByMerchant(
       });
       assertCurrentBlockingAllocation(allocations);
 
-      if (deadlineElapsed(reservation)) {
+      if (reservationDeadlineElapsed(reservation)) {
         await expireLockedReview(client, context, reservation, reservationId);
         throw new HoldExpiredError('The merchant review deadline has expired.');
       }
@@ -868,7 +871,7 @@ export async function rejectReservationByMerchant(
   const request = parsed.data;
   const payloadHash = canonicalRequestHash({ reservation_id: reservationId, ...request });
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimReviewIdempotency(client, context, REJECT_OPERATION, payloadHash);
     const replay = replayOrThrow<ReservationRejectResponse>(claim);
     if (replay) return replay;
@@ -895,7 +898,7 @@ export async function rejectReservationByMerchant(
       });
       assertCurrentBlockingAllocation(allocations);
 
-      if (deadlineElapsed(reservation)) {
+      if (reservationDeadlineElapsed(reservation)) {
         await expireLockedReview(client, context, reservation, reservationId);
         throw new HoldExpiredError('The merchant review deadline has expired.');
       }
@@ -982,13 +985,6 @@ function assertActionableState(
       `Reservation cannot transition from ${reservation.status} in this operation.`,
     );
   }
-}
-
-function deadlineElapsed(reservation: LockedReservationReviewRow): boolean {
-  return (
-    reservation.hold_expires_at === null ||
-    reservation.hold_expires_at.getTime() <= reservation.database_now.getTime()
-  );
 }
 
 async function resolveSubmissionCustomer(

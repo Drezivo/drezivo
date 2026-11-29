@@ -1,12 +1,13 @@
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { staffReservationAtomicCreateRequest } from '@drezivo/contracts';
 
 import { requireStaffAuth } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 import { requireTenantContext } from '../../middleware/tenant-context.js';
 import { requireTenantAction } from '../tenancy/tenancy.service.js';
 import { validate } from '../../middleware/validate.js';
-import { ForbiddenError } from '../../shared/errors.js';
+import { ForbiddenError, StateConflictError } from '../../shared/errors.js';
 import { sendSuccess } from '../../shared/response.js';
 import { readStaffReservationHold } from './reservations.hold-resume.service.js';
 import {
@@ -15,7 +16,8 @@ import {
   editReservationController,
   completeStaffReservationController,
   confirmReservationController,
-  createStaffReservationController,
+  createAtomicStaffReservationController,
+  quoteStaffReservationController,
   getReservationDetailController,
   getReservationPaymentReceiptsController,
   getStaffReservationAvailabilityCalendarController,
@@ -126,6 +128,29 @@ reservationsRouter.get(
 );
 
 reservationsRouter.post(
+  '/reservations/staff-quote',
+  requireStaffAuth,
+  requireTenantContext,
+  readRateLimit,
+  requireTenantAction('new_booking'),
+  requireReservationManagePermission,
+  validateStaffReservationCreate,
+  quoteStaffReservationController,
+);
+
+reservationsRouter.post(
+  '/reservations/staff-bookings',
+  requireStaffAuth,
+  requireTenantContext,
+  writeRateLimit,
+  requireTenantAction('new_booking'),
+  requireReservationManagePermission,
+  validate({ body: staffReservationAtomicCreateRequest }),
+  requireReservationIdempotencyKey,
+  createAtomicStaffReservationController,
+);
+
+reservationsRouter.post(
   '/reservations',
   requireStaffAuth,
   requireTenantContext,
@@ -134,7 +159,7 @@ reservationsRouter.post(
   requireReservationManagePermission,
   validateStaffReservationCreate,
   requireReservationIdempotencyKey,
-  createStaffReservationController,
+  () => { throw new StateConflictError('This reservation screen is out of date. Refresh the page to continue.'); },
 );
 
 reservationsRouter.post(

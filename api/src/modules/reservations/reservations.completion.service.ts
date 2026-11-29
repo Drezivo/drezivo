@@ -17,7 +17,9 @@ import {
   StateConflictError,
   ValidationError,
 } from '../../shared/errors.js';
-import { withTenantTransaction } from '../../db/client.js';
+import type { PoolClient } from 'pg';
+
+import { withReservationTransaction } from './reservations.transaction.js';
 import type { SuccessEnvelope } from '../../shared/response.js';
 import {
   confirmReservationByMerchant,
@@ -39,6 +41,7 @@ export interface StaffReservationCompletionContext {
   requestId: string;
   idempotencyKey: string;
   permissionCodes: PermissionCode[];
+  transaction?: PoolClient;
 }
 
 /**
@@ -49,7 +52,7 @@ export interface StaffReservationCompletionContext {
  */
 /** Online bookings carry a guest access token from creation; staff-created ones never do. */
 async function isOnlineBooking(context: StaffReservationCompletionContext, reservationId: string): Promise<boolean> {
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const result = await client.query<{ online: boolean }>(
       `SELECT EXISTS (
          SELECT 1 FROM guest_access_token WHERE tenant_id = $1 AND reservation_id = $2
@@ -300,6 +303,7 @@ function childContext(
     principalId: context.principalId,
     requestId: context.requestId,
     idempotencyKey: `rsv_complete_${stage}_${digest}`,
+    ...(context.transaction ? { transaction: context.transaction } : {}),
   };
 }
 

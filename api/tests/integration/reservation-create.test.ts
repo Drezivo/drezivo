@@ -912,11 +912,12 @@ describe('RSV-021/022 staff reservation creation', async () => {
 
     const before = await graphCounts(seed);
     const create = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'rsv063-archived-customer')
       .send({
-        ...createRequest(seed),
+        booking: createFastHoldRequest(seed),
         customer: { source: 'existing', customer_id: archivedCustomerId },
+        terms_accepted: true,
       });
     expect(create.status).toBe(404);
     expectSafeError(create.body, 'NOT_FOUND');
@@ -1182,7 +1183,7 @@ describe('RSV-021/022 staff reservation creation', async () => {
     expectSafeError(restrictedResponse.body, 'TENANT_RESTRICTED');
   });
 
-  it('accepts the walk-in fast-path hold shape through POST /api/v1/reservations', async () => {
+  it('rejects the deprecated staff hold endpoint without claiming inventory', async () => {
     const seed = await seedWorkspace('org_rsv023_route_hold', 'user_rsv023_route_hold', [
       'reservations.manage',
     ]);
@@ -1193,29 +1194,15 @@ describe('RSV-021/022 staff reservation creation', async () => {
       .set('Idempotency-Key', 'route-rsv023-fast-hold')
       .send(createFastHoldRequest(seed));
 
-    expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({
-      success: true,
-      data: {
-        reservation: {
-          status: 'held',
-          branch_id: seed.branchId,
-          variant_id: seed.variantId,
-        },
-      },
-    });
-    expect(await graphCounts(seed)).toMatchObject({
-      reservations: 1,
-      lines: 1,
-      allocations: 1,
-      customers: 0,
-    });
+    expect(response.status).toBe(409);
+    expectSafeError(response.body, 'STATE_CONFLICT');
+    expect(await graphCounts(seed)).toMatchObject({ reservations: 0, lines: 0, allocations: 0, customers: 0 });
   });
 
-  it('exposes POST /api/v1/reservations with auth, lifecycle, permission, strict-body, size, and idempotency guards', async () => {
+  it('exposes atomic staff booking with auth, lifecycle, permission, strict-body, size, and idempotency guards', async () => {
     clerk.getAuth.mockReturnValueOnce({ userId: null, orgId: null });
     const unauthenticated = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-unauth')
       .send({});
     expect(unauthenticated.status).toBe(401);
@@ -1224,9 +1211,9 @@ describe('RSV-021/022 staff reservation creation', async () => {
     const denied = await seedWorkspace('org_rsv022_denied', 'user_rsv022_denied', []);
     useClerk(denied);
     const forbidden = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-denied')
-      .send(createRequest(denied));
+      .send(createAtomicRequest(denied));
     expect(forbidden.status).toBe(403);
     expectSafeError(forbidden.body, 'FORBIDDEN');
 
@@ -1238,9 +1225,9 @@ describe('RSV-021/022 staff reservation creation', async () => {
     );
     useClerk(restricted);
     const restrictedResponse = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-restricted')
-      .send(createRequest(restricted));
+      .send(createAtomicRequest(restricted));
     expect(restrictedResponse.status).toBe(409);
     expectSafeError(restrictedResponse.body, 'TENANT_RESTRICTED');
 
@@ -1248,16 +1235,16 @@ describe('RSV-021/022 staff reservation creation', async () => {
       'reservations.manage',
     ]);
     useClerk(allowed);
-    const missingKey = await request(createApp()).post('/api/v1/reservations').send(createRequest(allowed));
+    const missingKey = await request(createApp()).post('/api/v1/reservations/staff-bookings').send(createAtomicRequest(allowed));
     expect(missingKey.status).toBe(422);
     expectSafeError(missingKey.body, 'VALIDATION_FAILED');
 
     useClerk(allowed);
     const authorityInjection = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-authority')
       .send({
-        ...createRequest(allowed),
+        ...createAtomicRequest(allowed),
         tenant_id: allowed.tenantId,
         selected_asset_id: allowed.assetId,
         rental_total_minor: '1',
@@ -1268,34 +1255,34 @@ describe('RSV-021/022 staff reservation creation', async () => {
 
     useClerk(allowed);
     const success = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-success')
-      .send(createRequest(allowed));
+      .send(createAtomicRequest(allowed));
     expect(success.status).toBe(201);
     expect(success.body).toMatchObject({
       success: true,
-      data: { reservation: { status: 'held', branch_id: allowed.branchId } },
+      data: { reservation: { status: 'pending_confirmation', branch_id: allowed.branchId, hold_expires_at: null } },
     });
     const createdId = successReservationId(success.body);
 
     useClerk(allowed);
     const replay = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-success')
-      .send(createRequest(allowed));
+      .send(createAtomicRequest(allowed));
     expect(replay.status).toBe(201);
     expect(successReservationId(replay.body)).toBe(createdId);
 
     useClerk(allowed);
     const reusedKey = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Idempotency-Key', 'route-success')
-      .send({ ...createRequest(allowed), event_date: reservationTestDate(2) });
+      .send({ ...createAtomicRequest(allowed), booking: { ...createFastHoldRequest(allowed), event_date: reservationTestDate(2) } });
     expect(reusedKey.status).toBe(409);
     expectSafeError(reusedKey.body, 'IDEMPOTENCY_KEY_REUSED');
 
     const oversized = await request(createApp())
-      .post('/api/v1/reservations')
+      .post('/api/v1/reservations/staff-bookings')
       .set('Content-Type', 'application/json')
       .send(JSON.stringify({ padding: 'x'.repeat(20_000) }));
     expect(oversized.status).toBe(422);
@@ -1432,6 +1419,10 @@ describe('RSV-021/022 staff reservation creation', async () => {
       fulfillment_method: fullRequest.fulfillment_method,
       payment_method_id: fullRequest.payment_method_id,
     };
+  }
+
+  function createAtomicRequest(seed: CreateSeed) {
+    return { booking: createFastHoldRequest(seed), customer: createRequest(seed).customer, terms_accepted: true };
   }
 
   function commandContext(seed: CreateSeed, requestId: string, idempotencyKey: string) {

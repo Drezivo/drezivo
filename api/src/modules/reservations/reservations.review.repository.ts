@@ -19,6 +19,7 @@ export interface LockedReservationReviewRow {
   confirmed_at: Date | null;
   hold_acquired_at: Date;
   hold_expires_at: Date | null;
+  is_online: boolean;
   pickup_at: Date;
   due_at: Date;
   due_now_minor: number;
@@ -119,6 +120,10 @@ export async function lockReservationForReview(
        r.confirmed_at,
        r.hold_acquired_at,
        r.hold_expires_at,
+       EXISTS (
+         SELECT 1 FROM guest_access_token gat
+          WHERE gat.tenant_id = r.tenant_id AND gat.reservation_id = r.id
+       ) AS is_online,
        r.pickup_at,
        r.due_at,
        r.due_now_minor,
@@ -504,17 +509,17 @@ export async function markReservationReceiptVerified(
 
 export async function submitReservationForReview(
   client: PoolClient,
-  input: { tenantId: string; branchId: string; reservationId: string; version: number },
+  input: { tenantId: string; branchId: string; reservationId: string; version: number; noExpiry?: boolean },
 ): Promise<number | null> {
   const result = await client.query<{ version: number }>(
     `UPDATE reservation
         SET status = 'pending_confirmation',
             terms_accepted_at = statement_timestamp(),
             submitted_at = statement_timestamp(),
-            hold_expires_at = GREATEST(
+            hold_expires_at = CASE WHEN $5::boolean THEN NULL ELSE GREATEST(
               hold_expires_at,
               LEAST(hold_acquired_at + interval '24 hours', pickup_at)
-            ),
+            ) END,
             version = version + 1
       WHERE tenant_id = $1
         AND branch_id = $2
@@ -522,7 +527,7 @@ export async function submitReservationForReview(
         AND status = 'held'
         AND version = $4
       RETURNING version`,
-    [input.tenantId, input.branchId, input.reservationId, input.version],
+    [input.tenantId, input.branchId, input.reservationId, input.version, input.noExpiry === true],
   );
   return result.rows[0]?.version ?? null;
 }
