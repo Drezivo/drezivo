@@ -23,7 +23,7 @@ import {
   finalizeTenantIdempotency,
   type TenantIdempotencyClaim,
 } from '../../shared/tenant-idempotency.js';
-import { withTenantTransaction } from '../../db/client.js';
+import { withReservationTransaction } from './reservations.transaction.js';
 import { resolveReservationQuote, type ReservationQuoteRequest } from './reservations.quote.js';
 import { resolveReservationCustomer } from './reservations.customer.js';
 import {
@@ -50,6 +50,8 @@ export interface ReservationCreateContext {
   principalId: string;
   requestId: string;
   idempotencyKey: string;
+  transaction?: PoolClient;
+  suppressHoldEvent?: boolean;
 }
 
 export interface ReservationCommandResponse {
@@ -71,7 +73,7 @@ export async function createStaffReservationCommand(
   const request = parsed.data;
   const payloadHash = canonicalRequestHash(request);
 
-  return withTenantTransaction(context.tenantId, context.principalId, async (client) => {
+  return withReservationTransaction(context, async (client) => {
     const claim = await claimTenantIdempotency(client, {
       tenantId: context.tenantId,
       principalKey: context.membershipId,
@@ -113,6 +115,7 @@ export async function createStaffReservationCommand(
         assetId: firstClaimedLine.assetId,
         lines: claimedLines,
         customer,
+        suppressHoldEvent: context.suppressHoldEvent === true,
       });
 
       const data = staffReservationCreateResponse.parse({
@@ -276,34 +279,8 @@ async function claimReservationLines(
     request: StaffReservationCreateRequest;
   },
 ): Promise<ClaimedReservationLine[]> {
-  // Rebooking keeps staging's ordered `lines` contract (up to 20). New bookings may add
-  // garments through `additional_variant_ids` (up to 10 total). The contract rejects both.
-  const variantIds = input.request.lines?.map((line) => line.variant_id) ?? [
-    input.request.variant_id,
-    ...(input.request.additional_variant_ids ?? []),
-  ];
-  // The `lines` shape is retained for copied legacy rebookings, which may contain duplicate
-  // variants. Ordinary new bookings must not create duplicate lines for the same variant.
-  if (!input.request.lines && new Set(variantIds).size !== variantIds.length) {
-    throw new ValidationError('A variant can only be selected once for a new reservation.');
-  }
-  const quotes: ReservationQuote[] = [];
-  for (const variantId of variantIds) {
-    const quoteRequest: ReservationQuoteRequest = {
-      variant_id: variantId,
-      requested_interval: input.request.requested_interval,
-      ...(input.request.event_date ? { event_date: input.request.event_date } : {}),
-      fulfillment_method: input.request.fulfillment_method,
-      payment_method_id: input.request.payment_method_id,
-    };
-    // Staff-only path: a past pickup records a booking that already happened.
-    quotes.push(await resolveReservationQuote(client, {
-      tenantId: input.tenantId,
-      branchId: input.branchId,
-      request: quoteRequest,
-      allowPastPickup: true,
-    }));
-  }
+  const quotes = await quoteReservationLines(client, input);
+  const variantIds = quotes.map((quote) => quote.variant_id);
 
   const allLockedAssetIds = await lockEligibleReservationAssets(client, {
     tenantId: input.tenantId,
@@ -348,6 +325,63 @@ async function claimReservationLines(
   return claimed;
 }
 
+async function quoteReservationLines(
+  client: PoolClient,
+  input: { tenantId: string; branchId: string; request: StaffReservationCreateRequest },
+): Promise<ReservationQuote[]> {
+  // Rebooking keeps staging's ordered `lines` contract (up to 20). New bookings may add
+  // garments through `additional_variant_ids` (up to 10 total). The contract rejects both.
+  const variantIds = input.request.lines?.map((line) => line.variant_id) ?? [
+    input.request.variant_id,
+    ...(input.request.additional_variant_ids ?? []),
+  ];
+  // The `lines` shape is retained for copied legacy rebookings, which may contain duplicate
+  // variants. Ordinary new bookings must not create duplicate lines for the same variant.
+  if (!input.request.lines && new Set(variantIds).size !== variantIds.length) {
+    throw new ValidationError('A variant can only be selected once for a new reservation.');
+  }
+  const quotes: ReservationQuote[] = [];
+  for (const variantId of variantIds) {
+    const quoteRequest: ReservationQuoteRequest = {
+      variant_id: variantId,
+      requested_interval: input.request.requested_interval,
+      ...(input.request.event_date ? { event_date: input.request.event_date } : {}),
+      fulfillment_method: input.request.fulfillment_method,
+      payment_method_id: input.request.payment_method_id,
+    };
+    // Staff-only path: a past pickup records a booking that already happened.
+    quotes.push(await resolveReservationQuote(client, {
+      tenantId: input.tenantId,
+      branchId: input.branchId,
+      request: quoteRequest,
+      allowPastPickup: true,
+    }));
+  }
+
+  return quotes;
+}
+
+/** Quote without locking or reserving a garment. The final transaction quotes again. */
+export async function quoteStaffReservation(
+  context: Pick<ReservationCreateContext, 'tenantId' | 'branchId' | 'principalId'>,
+  request: StaffReservationCreateRequest,
+): Promise<{ price_snapshot: { rental_total_minor: string; security_required_minor: string; due_now_minor: string; currency: 'PHP' }; payment_instructions: ReturnType<typeof toPaymentInstructions> }> {
+  const parsed = staffReservationCreateRequest.safeParse(request);
+  if (!parsed.success || parsed.data.customer) throw new ValidationError('Staff quote request is invalid.');
+  return withReservationTransaction(context, async (client) => {
+    const quote = aggregateReservationQuotes(await quoteReservationLines(client, { ...context, request: parsed.data }));
+    return {
+      price_snapshot: {
+        rental_total_minor: quote.price_snapshot.rental_total_minor,
+        security_required_minor: quote.price_snapshot.security_required_minor,
+        due_now_minor: quote.price_snapshot.due_now_minor,
+        currency: 'PHP',
+      },
+      payment_instructions: toPaymentInstructions(quote.payment_method_snapshot),
+    };
+  });
+}
+
 function aggregateReservationQuotes(quotes: ReservationQuote[]): ReservationQuote {
   const first = quotes[0];
   if (!first) throw new ValidationError('At least one rental item is required.');
@@ -384,6 +418,7 @@ export async function createHeldReservation(
     lines?: ClaimedReservationLine[];
     customer: ReservationCustomerSnapshotRow | null;
     renterStepsSnapshot?: { text: string | null; fileId: string | null; version: number | null };
+    suppressHoldEvent?: boolean;
   },
 ): Promise<{ graph: Awaited<ReturnType<typeof createReservationGraph>>; referenceCode: string }> {
   const reservationId = randomUUID();
@@ -455,36 +490,38 @@ export async function createHeldReservation(
     dueNowMinor,
   });
 
-  await appendReservationAuditEvent(client, {
-    tenantId: input.tenantId,
-    actorKind: input.actor.kind,
-    actorKey: input.actor.key,
-    action: 'reservation.created',
-    entityType: 'reservation',
-    entityId: graph.reservation_id,
-    redactedSummary: {
-      status: 'held',
-      branch_id: input.branchId,
-      variant_id: input.quote.variant_id,
-      asset_id: input.assetId,
-      line_count: lines.length,
-      fulfillment_method: input.fulfillmentMethod,
-    },
-    requestId: input.requestId,
-  });
-  await appendReservationOutboxEvent(client, {
-    tenantId: input.tenantId,
-    dedupeKey: `reservation-created:${graph.reservation_id}`,
-    eventType: 'reservation.held',
-    payload: {
-      reservationId: graph.reservation_id,
-      reservationVersion: graph.version,
-      branchId: input.branchId,
-      variantId: input.quote.variant_id,
-      assetId: input.assetId,
-      lineCount: lines.length,
-    },
-  });
+  if (!input.suppressHoldEvent) {
+    await appendReservationAuditEvent(client, {
+      tenantId: input.tenantId,
+      actorKind: input.actor.kind,
+      actorKey: input.actor.key,
+      action: 'reservation.created',
+      entityType: 'reservation',
+      entityId: graph.reservation_id,
+      redactedSummary: {
+        status: 'held',
+        branch_id: input.branchId,
+        variant_id: input.quote.variant_id,
+        asset_id: input.assetId,
+        line_count: lines.length,
+        fulfillment_method: input.fulfillmentMethod,
+      },
+      requestId: input.requestId,
+    });
+    await appendReservationOutboxEvent(client, {
+      tenantId: input.tenantId,
+      dedupeKey: `reservation-created:${graph.reservation_id}`,
+      eventType: 'reservation.held',
+      payload: {
+        reservationId: graph.reservation_id,
+        reservationVersion: graph.version,
+        branchId: input.branchId,
+        variantId: input.quote.variant_id,
+        assetId: input.assetId,
+        lineCount: lines.length,
+      },
+    });
+  }
   return { graph, referenceCode };
 }
 

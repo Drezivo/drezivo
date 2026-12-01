@@ -181,6 +181,9 @@ import {
   staffReservationAvailabilityCheckResponse,
   staffReservationCreateRequest,
   staffReservationCreateResponse,
+  staffReservationDraftQuoteResponse,
+  staffReservationAtomicCreateRequest,
+  staffReservationAtomicCreateResponse,
   staffReservationCompleteRequest,
   staffReservationCompleteResponse,
   subscriptionStatus,
@@ -852,20 +855,42 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'post',
+  path: '/reservations/staff-quote',
+  tags: ['reservations', 'availability'],
+  summary: 'Preview the price for a staff booking without reserving inventory.',
+  request: { body: { content: { 'application/json': { schema: staffReservationCreateRequest } } } },
+  responses: {
+    200: { description: 'Advisory quote; the final reservation recomputes price and availability.', content: { 'application/json': { schema: successEnvelope(staffReservationDraftQuoteResponse) } } },
+    409: jsonError('Quote cannot be resolved for the requested selections.'),
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/reservations/staff-bookings',
+  tags: ['reservations'],
+  summary: 'Atomically create a staff booking with customer and payment details.',
+  request: {
+    headers: idempotencyKeyHeader,
+    body: { content: { 'application/json': { schema: staffReservationAtomicCreateRequest } } },
+  },
+  responses: {
+    201: { description: 'Staff reservation created without an expiry.', content: { 'application/json': { schema: successEnvelope(staffReservationAtomicCreateResponse) } } },
+    409: jsonError('CAPACITY_CONFLICT, changed customer, or conflicting idempotency key.'),
+    422: jsonError('Invalid booking or customer details.'),
+  },
+});
+
+registry.registerPath({
+  method: 'post',
   path: '/reservations',
   tags: ['reservations'],
-  summary: 'Staff/walk-in booking, same allocator as the public hold (TRD §4).',
+  summary: 'Deprecated staff hold endpoint; refresh the app to use atomic booking.',
   request: {
     headers: idempotencyKeyHeader,
     body: { content: { 'application/json': { schema: staffReservationCreateRequest } } },
   },
-  responses: {
-    201: {
-      description: 'Reservation created.',
-      content: { 'application/json': { schema: successEnvelope(staffReservationCreateResponse) } },
-    },
-    409: jsonError('CAPACITY_CONFLICT.'),
-  },
+  responses: { 409: jsonError('The staff client must refresh before creating a reservation.') },
 });
 
 registry.registerPath({

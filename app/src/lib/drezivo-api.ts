@@ -63,6 +63,9 @@ import {
   staffReservationCompleteResponse,
   staffReservationCreateRequest,
   staffReservationCreateResponse,
+  staffReservationDraftQuoteResponse,
+  staffReservationAtomicCreateRequest,
+  staffReservationAtomicCreateResponse,
   staffReservationIntakeQuery,
   staffReservationIntakeResponse,
   updateClothingVariantLifecycleResponse,
@@ -225,6 +228,9 @@ import {
   type StaffReservationCompleteResponse,
   type StaffReservationCreateRequest,
   type StaffReservationCreateResponse,
+  type StaffReservationDraftQuoteResponse,
+  type StaffReservationAtomicCreateRequest,
+  type StaffReservationAtomicCreateResponse,
   type StaffReservationIntakeQuery,
   type StaffReservationIntakeResponse,
   type UpdateClothingVariantLifecycleResponse,
@@ -943,6 +949,23 @@ export function createDrezivoApiClient(getToken: TokenGetter) {
         responseSchema: apiEnvelope(staffReservationAvailabilityCheckResponse),
       });
     },
+    quoteStaffReservation: (input: StaffReservationCreateRequest) =>
+      request<StaffReservationDraftQuoteResponse>({
+        getToken,
+        body: staffReservationCreateRequest.parse(input),
+        method: "POST",
+        path: "/api/v1/reservations/staff-quote",
+        responseSchema: apiEnvelope(staffReservationDraftQuoteResponse),
+      }),
+    createAtomicStaffReservation: (input: StaffReservationAtomicCreateRequest, idempotencyKey: string) =>
+      request<StaffReservationAtomicCreateResponse>({
+        getToken,
+        body: staffReservationAtomicCreateRequest.parse(input),
+        idempotencyKey,
+        method: "POST",
+        path: "/api/v1/reservations/staff-bookings",
+        responseSchema: apiEnvelope(staffReservationAtomicCreateResponse),
+      }),
     createStaffReservation: (input: StaffReservationCreateRequest, idempotencyKey: string) =>
       request<StaffReservationCreateResponse>({
         getToken,
