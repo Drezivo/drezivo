@@ -346,8 +346,8 @@ describe('Dashboard overview API', async () => {
       [seed.tenantId, seed.paymentMethodId],
     ));
     await withTenantTransaction(seed.tenantId, seed.principalId, (client) => client.query(
-      `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key, created_at)
-       SELECT r.tenant_id, r.id, $2, 60000, 'PHP', 'paid', 'later-paid', statement_timestamp() + interval '1 minute'
+      `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key, created_at, verified_at)
+       SELECT r.tenant_id, r.id, $2, 60000, 'PHP', 'paid', 'later-paid', statement_timestamp() + interval '1 minute', statement_timestamp()
          FROM reservation r WHERE r.tenant_id = $1 AND r.reference_code = 'Later paid'`,
       [seed.tenantId, seed.paymentMethodId],
     ));
@@ -1241,8 +1241,9 @@ describe('Dashboard overview API', async () => {
       );
       const reservationId = requireId(result.rows[0]?.id, `${input.label} reservation`);
       await client.query(
-        `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key)
-         VALUES ($1, $2, $3, $4, 'PHP', $5, $6)`,
+        `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key, verified_at)
+         VALUES ($1, $2, $3, $4, 'PHP', $5, $6,
+                 CASE WHEN $5 IN ('partially_paid', 'paid') THEN statement_timestamp() ELSE NULL END)`,
         [seed.tenantId, reservationId, seed.paymentMethodId, input.amount, input.paymentStatus ?? 'paid', `dashboard-${reservationId}`],
       );
       await client.query(
