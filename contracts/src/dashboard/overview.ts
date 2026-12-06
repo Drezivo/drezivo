@@ -206,20 +206,19 @@ export const dashboardOverviewResponse = z
           })
           .strict()
           .describe(
-            'Current branch-local month completed rental fees plus fees from confirmed reservations with pickup_at at or after as_of within the same month. Excludes deposits and non-completed/non-confirmed statuses.',
+            'Rental fees for paid confirmed, picked-up, returned, and completed reservations by pickup in the current branch-local month. The latest payment determines paid status; deposits and delivery fees are excluded. reservations counts all included bookings.',
           ),
         new_customers: z.object({ current: dashboardCount, previous: dashboardCount }).strict(),
         /**
-         * Expected rental fees for the selected pickup-month range. Includes completed bookings,
-         * overdue confirmed/picked-up/returned bookings, and upcoming confirmed bookings; deposits
-         * are excluded. The count covers only upcoming confirmed bookings. Optional for compatibility
-         * with older API responses.
+         * Paid rental fees for confirmed, picked-up, returned, and completed bookings in the
+         * selected pickup-month range. The count covers all included bookings. Optional for
+         * compatibility with older API responses.
          */
         projected_rental_value: z
           .object({ current_minor: nonNegativeMoneyString, reservations: dashboardCount })
           .strict()
           .describe(
-            'Expected rental fees for the selected inclusive pickup-month range (current branch-local month by default, all time when all_time=true). Includes completed rentals, overdue confirmed/picked-up/returned bookings, and upcoming confirmed bookings; excludes deposits. reservations counts only upcoming confirmed bookings.',
+            'Paid rental fees for confirmed, picked-up, returned, and completed bookings in the selected inclusive pickup-month range (current branch-local month by default, all time when all_time=true). The latest payment determines paid status; deposits and delivery fees are excluded. reservations counts all included bookings.',
           )
           .optional(),
       })

@@ -345,28 +345,26 @@ export const DASHBOARD_OVERVIEW_SQL = `WITH branch_clock AS MATERIALIZED (
         AND r.completed_at >= w.previous_month_start AND r.completed_at < w.month_end
        GROUP BY w.month_start, w.month_end, w.previous_month_start, w.previous_month_end
      ),
+     paid_projection_reservations AS MATERIALIZED (
+       SELECT r.pickup_at, r.rental_total_minor
+         FROM reservation r
+         JOIN LATERAL (
+           SELECT p.status
+             FROM payment p
+             JOIN payment_method pm ON pm.tenant_id = p.tenant_id AND pm.id = p.payment_method_id
+            WHERE p.tenant_id = r.tenant_id AND p.reservation_id = r.id
+            ORDER BY p.created_at DESC, p.id DESC
+            LIMIT 1
+         ) latest_payment ON latest_payment.status = 'paid'
+        WHERE r.tenant_id = $1::uuid AND r.branch_id = $2::uuid
+          AND r.status IN ('confirmed', 'picked_up', 'returned', 'completed')
+     ),
      monthly_projection AS (
-       SELECT
-         (completed.rental_value_minor + upcoming.rental_value_minor)::text AS current_value_minor,
-         upcoming.projected_reservations
-       FROM windows w
-       CROSS JOIN LATERAL (
-         SELECT COALESCE(sum(r.rental_total_minor::numeric), 0) AS rental_value_minor
-           FROM reservation r
-          WHERE r.tenant_id = $1::uuid AND r.branch_id = $2::uuid
-            AND r.status = 'completed'
-            AND r.completed_at >= w.month_start AND r.completed_at < w.month_end
-       ) completed
-       CROSS JOIN LATERAL (
-         SELECT
-           COALESCE(sum(r.rental_total_minor::numeric), 0) AS rental_value_minor,
-           count(*)::int AS projected_reservations
-           FROM reservation r
-          WHERE r.tenant_id = $1::uuid AND r.branch_id = $2::uuid
-            AND r.status = 'confirmed'
-            AND r.pickup_at >= w.as_of
-            AND r.pickup_at >= w.month_start AND r.pickup_at < w.month_end
-       ) upcoming
+       SELECT COALESCE(sum(r.rental_total_minor::numeric), 0)::text AS current_value_minor,
+              count(r.pickup_at)::int AS projected_reservations
+         FROM windows w
+         LEFT JOIN paid_projection_reservations r
+           ON r.pickup_at >= w.month_start AND r.pickup_at < w.month_end
      ),
      projection AS (
        SELECT
@@ -376,35 +374,12 @@ export const DASHBOARD_OVERVIEW_SQL = `WITH branch_clock AS MATERIALIZED (
        CROSS JOIN LATERAL (
          SELECT
            COALESCE(sum(r.rental_total_minor::numeric), 0) AS rental_value_minor,
-           count(*) FILTER (WHERE r.status = 'confirmed' AND r.pickup_at >= w.as_of)::int
-             AS projected_reservations
-           FROM reservation r
-          WHERE r.tenant_id = $1::uuid AND r.branch_id = $2::uuid
-            AND (
-              (
-                r.status = 'completed'
-                AND (
-                  w.projection_start_month IS NULL
-                  OR r.completed_at >= (w.projection_start_month::timestamp AT TIME ZONE w.timezone)
-                )
-                AND (
-                  w.projection_end_month IS NULL
-                  OR r.completed_at < ((w.projection_end_month + INTERVAL '1 month')::timestamp AT TIME ZONE w.timezone)
-                )
-              )
-              OR (
-                r.status = 'confirmed'
-                AND r.pickup_at >= w.as_of
-                AND (
-                  w.projection_start_month IS NULL
-                  OR r.pickup_at >= (w.projection_start_month::timestamp AT TIME ZONE w.timezone)
-                )
-                AND (
-                  w.projection_end_month IS NULL
-                  OR r.pickup_at < ((w.projection_end_month + INTERVAL '1 month')::timestamp AT TIME ZONE w.timezone)
-                )
-              )
-            )
+           count(*)::int AS projected_reservations
+           FROM paid_projection_reservations r
+          WHERE (w.projection_start_month IS NULL
+                 OR r.pickup_at >= (w.projection_start_month::timestamp AT TIME ZONE w.timezone))
+            AND (w.projection_end_month IS NULL
+                 OR r.pickup_at < ((w.projection_end_month + INTERVAL '1 month')::timestamp AT TIME ZONE w.timezone))
        ) selected
      ),
      new_customer_counts AS (

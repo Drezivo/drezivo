@@ -158,7 +158,7 @@ describe('Dashboard overview API', async () => {
     expect(forbidden.status).toBe(403);
   });
 
-  it('filters completed and upcoming expected sales by their inclusive branch-local months', async () => {
+  it('filters paid expected sales by pickup month even when completion is in another month', async () => {
     const seed = await seedDashboardWorkspace(
       'dashboard_expected_sales_months',
       'user_dashboard_expected_sales_months',
@@ -218,34 +218,34 @@ describe('Dashboard overview API', async () => {
     const throughPreviousMonth = await read(`?end_month=${previousMonth}`);
 
     expect(defaultMonth.business_performance.projected_rental_value).toEqual({
-      current_minor: '150000',
-      reservations: 0,
+      current_minor: '50000',
+      reservations: 1,
     });
     expect(defaultMonth.business_performance.projected_rental_value).toEqual(
       defaultMonth.business_performance.projected_sales_current_month,
     );
     expect(allTime.business_performance.projected_rental_value).toEqual({
       current_minor: '500000',
-      reservations: 2,
+      reservations: 4,
     });
     expect(fromCurrentMonth.business_performance.projected_rental_value).toEqual({
-      current_minor: '450000',
-      reservations: 2,
+      current_minor: '350000',
+      reservations: 3,
     });
     expect(throughCurrentMonth.business_performance.projected_rental_value).toEqual({
       current_minor: '200000',
-      reservations: 0,
+      reservations: 2,
     });
     expect(currentMonthOnly.business_performance.projected_rental_value).toEqual(
       defaultMonth.business_performance.projected_sales_current_month,
     );
     expect(currentThroughNextMonth.business_performance.projected_rental_value).toEqual({
-      current_minor: '250000',
-      reservations: 1,
+      current_minor: '150000',
+      reservations: 2,
     });
     expect(throughPreviousMonth.business_performance.projected_rental_value).toEqual({
-      current_minor: '50000',
-      reservations: 0,
+      current_minor: '150000',
+      reservations: 1,
     });
     expect(currentThroughNextMonth.business_performance).toMatchObject({
       completed_rental_value: defaultMonth.business_performance.completed_rental_value,
@@ -256,7 +256,7 @@ describe('Dashboard overview API', async () => {
     });
   });
 
-  it('counts completed and upcoming sales while excluding overdue and other ineligible statuses', async () => {
+  it('counts paid eligible statuses including overdue bookings and excludes other statuses', async () => {
     const seed = await seedDashboardWorkspace(
       'dashboard_expected_sales_statuses',
       'user_dashboard_expected_sales_statuses',
@@ -327,9 +327,34 @@ describe('Dashboard overview API', async () => {
     expect(response.status).toBe(200);
     const { data } = successEnvelope(dashboardOverviewResponse).parse(response.body);
     expect(data.business_performance.projected_rental_value).toEqual({
-      current_minor: '34000',
-      reservations: 1,
+      current_minor: '152000',
+      reservations: 10,
     });
+  });
+
+  it('uses the latest payment status and excludes unpaid bookings', async () => {
+    const seed = await seedDashboardWorkspace('dashboard_payment_status', 'user_dashboard_payment_status', ['reservations.manage']);
+    useClerk(seed);
+    await insertExpectedSalesReservation(seed, { label: 'Paid', status: 'confirmed', monthOffset: -1, amount: 30000 });
+    await insertExpectedSalesReservation(seed, { label: 'Pending', status: 'returned', monthOffset: -1, amount: 40000, paymentStatus: 'pending' });
+    await insertExpectedSalesReservation(seed, { label: 'Later pending', status: 'completed', monthOffset: -1, completedMonthOffset: 0, amount: 50000 });
+    await insertExpectedSalesReservation(seed, { label: 'Later paid', status: 'picked_up', monthOffset: -1, amount: 60000, paymentStatus: 'pending' });
+    await withTenantTransaction(seed.tenantId, seed.principalId, (client) => client.query(
+      `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key, created_at)
+       SELECT r.tenant_id, r.id, $2, 50000, 'PHP', 'pending', 'later-pending', statement_timestamp() + interval '1 minute'
+         FROM reservation r WHERE r.tenant_id = $1 AND r.reference_code = 'Later pending'`,
+      [seed.tenantId, seed.paymentMethodId],
+    ));
+    await withTenantTransaction(seed.tenantId, seed.principalId, (client) => client.query(
+      `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key, created_at, verified_at)
+       SELECT r.tenant_id, r.id, $2, 60000, 'PHP', 'paid', 'later-paid', statement_timestamp() + interval '1 minute', statement_timestamp()
+         FROM reservation r WHERE r.tenant_id = $1 AND r.reference_code = 'Later paid'`,
+      [seed.tenantId, seed.paymentMethodId],
+    ));
+    const response = await request(createApp()).get('/api/v1/dashboard/overview?all_time=true');
+    expect(response.status).toBe(200);
+    const { data } = successEnvelope(dashboardOverviewResponse).parse(response.body);
+    expect(data.business_performance.projected_rental_value).toEqual({ current_minor: '90000', reservations: 2 });
   });
 
   it('keeps expected sales scoped to the requested branch', async () => {
@@ -680,36 +705,20 @@ describe('Dashboard overview API', async () => {
     expect(
       data.upcoming_fitting_appointments.items.map((item) => item.garment_names).flat(),
     ).not.toContain('Outside-Window Fitting Gown');
-    const todayParts = new Intl.DateTimeFormat('en-US', {
-      timeZone: data.window.timezone,
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).formatToParts(new Date(data.window.today.start));
-    const datePart = (type: string): number =>
-      Number(todayParts.find((part) => part.type === type)?.value);
-    const currentYear = datePart('year');
-    const currentMonth = datePart('month');
-    const currentDay = datePart('day');
-    const secondUpcomingPickup = new Date(Date.UTC(currentYear, currentMonth - 1, currentDay + 2));
-    const secondUpcomingIsInCurrentMonth =
-      secondUpcomingPickup.getUTCFullYear() === currentYear &&
-      secondUpcomingPickup.getUTCMonth() === currentMonth - 1;
-
     expect(data.business_performance).toMatchObject({
       currency: 'PHP',
       completed_rental_value: { current_minor: '12000', previous_minor: '7000' },
       completed_rentals: { current: 1, previous: 1 },
       average_rental_value: { current_minor: '12000', previous_minor: '7000' },
       projected_sales_current_month: {
-        current_minor: secondUpcomingIsInCurrentMonth ? '17000' : '12000',
-        reservations: secondUpcomingIsInCurrentMonth ? 1 : 0,
+        current_minor: '0',
+        reservations: 0,
       },
       new_customers: { current: 1, previous: 1 },
     });
     expect(data.business_performance.projected_rental_value).toEqual({
-      current_minor: '35500',
-      reservations: 2,
+      current_minor: '0',
+      reservations: 0,
     });
 
     const serialized = JSON.stringify(data);
@@ -1172,6 +1181,7 @@ describe('Dashboard overview API', async () => {
       branchId?: string;
       storefrontId?: string;
       policyId?: string;
+      paymentStatus?: string;
     },
   ): Promise<void> {
     await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
@@ -1230,6 +1240,12 @@ describe('Dashboard overview API', async () => {
         ],
       );
       const reservationId = requireId(result.rows[0]?.id, `${input.label} reservation`);
+      await client.query(
+        `INSERT INTO payment (tenant_id, reservation_id, payment_method_id, amount_minor, currency, status, business_key, verified_at)
+         VALUES ($1, $2, $3, $4, 'PHP', $5, $6,
+                 CASE WHEN $5 IN ('partially_paid', 'paid') THEN statement_timestamp() ELSE NULL END)`,
+        [seed.tenantId, reservationId, seed.paymentMethodId, input.amount, input.paymentStatus ?? 'paid', `dashboard-${reservationId}`],
+      );
       await client.query(
         `INSERT INTO reservation_line
            (tenant_id, reservation_id, variant_id, line_number, name_snapshot, measurements_snapshot,
