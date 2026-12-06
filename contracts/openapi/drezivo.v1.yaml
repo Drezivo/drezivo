@@ -113,7 +113,7 @@ components:
           format: uuid
         booking_channel:
           type: string
-          enum: &a48
+          enum: &a50
             - staff
             - storefront
         status:
@@ -328,7 +328,7 @@ components:
           type: array
           items:
             type: string
-            enum: &a49
+            enum: &a51
               - confirm
               - reject
               - cancel
@@ -2936,7 +2936,7 @@ components:
                         - lost
                     readiness:
                       type: string
-                      enum: &a45
+                      enum: &a47
                         - ready
                         - needs_cleaning
                         - needs_repair
@@ -3077,7 +3077,7 @@ components:
           format: uuid
         status:
           type: string
-          enum: &a42
+          enum: &a44
             - pending
             - running
             - completed
@@ -3142,7 +3142,7 @@ components:
             properties:
               entity:
                 type: string
-                enum: &a43
+                enum: &a45
                   - category
                   - product
                   - variant
@@ -3234,7 +3234,7 @@ components:
           maxLength: 200
         status:
           type: string
-          enum: &a44
+          enum: &a46
             - active
             - archived
             - all
@@ -9112,7 +9112,7 @@ paths:
                           - "null"
                       theme:
                         type: string
-                        enum: &a52
+                        enum: &a54
                           - ivory
                           - sage
                           - blush
@@ -11390,11 +11390,758 @@ paths:
                   - success
                   - error
                   - request_id
+  /reservations/staff-quote:
+    post:
+      tags:
+        - reservations
+        - availability
+      summary: Preview the price for a staff booking without reserving inventory.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer:
+                  oneOf:
+                    - type: object
+                      properties:
+                        source:
+                          type: string
+                          enum:
+                            - existing
+                        customer_id:
+                          type: string
+                          format: uuid
+                        address:
+                          type: string
+                          minLength: 1
+                          maxLength: 500
+                        phone:
+                          type: string
+                          pattern: ^\d{11}$
+                        email:
+                          type: string
+                          maxLength: 320
+                          format: email
+                      required:
+                        - source
+                        - customer_id
+                      additionalProperties: false
+                    - type: object
+                      properties:
+                        source:
+                          type: string
+                          enum:
+                            - new
+                        customer:
+                          type: object
+                          properties:
+                            full_name:
+                              type: string
+                              minLength: 1
+                              maxLength: 200
+                            phone:
+                              type: string
+                              pattern: ^\d{11}$
+                            email:
+                              type: string
+                              maxLength: 320
+                              format: email
+                            address:
+                              type: string
+                              minLength: 1
+                              maxLength: 500
+                            social_media:
+                              type: string
+                              minLength: 1
+                              maxLength: 320
+                            notes:
+                              type: string
+                              maxLength: 2000
+                          required:
+                            - full_name
+                            - address
+                          additionalProperties: false
+                      required:
+                        - source
+                        - customer
+                      additionalProperties: false
+                requested_interval:
+                  type: object
+                  properties:
+                    start:
+                      type: string
+                      format: date-time
+                    end:
+                      type: string
+                      format: date-time
+                  required:
+                    - start
+                    - end
+                event_date:
+                  type: string
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                fulfillment_method:
+                  type: string
+                  enum: *a36
+                pickup_time_unspecified:
+                  type: boolean
+                return_time_unspecified:
+                  type: boolean
+                payment_method_id:
+                  type: string
+                  format: uuid
+                variant_id:
+                  type: string
+                  format: uuid
+                additional_variant_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  maxItems: 9
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      variant_id:
+                        type: string
+                        format: uuid
+                    required:
+                      - variant_id
+                    additionalProperties: false
+                  minItems: 1
+                  maxItems: 20
+              required:
+                - requested_interval
+                - fulfillment_method
+                - payment_method_id
+                - variant_id
+              additionalProperties: false
+      responses:
+        "200":
+          description: Advisory quote; the final reservation recomputes price and
+            availability.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      price_snapshot:
+                        type: object
+                        properties:
+                          rental_total_minor:
+                            type: string
+                            pattern: ^-?(0|[1-9]\d*)$
+                          security_required_minor:
+                            type: string
+                            pattern: ^-?(0|[1-9]\d*)$
+                          due_now_minor:
+                            type: string
+                            pattern: ^-?(0|[1-9]\d*)$
+                          currency:
+                            type: string
+                            pattern: ^[A-Z]{3}$
+                        required:
+                          - rental_total_minor
+                          - security_required_minor
+                          - due_now_minor
+                          - currency
+                        additionalProperties: false
+                      payment_instructions:
+                        type: object
+                        properties:
+                          method_name:
+                            type: string
+                            minLength: 1
+                          rail:
+                            type: string
+                            enum: *a39
+                          qr_image_url:
+                            type: string
+                          destination_note:
+                            type: string
+                            maxLength: 2000
+                          material_url:
+                            type: string
+                          material_content_type:
+                            type: string
+                            enum: *a40
+                          renter_steps:
+                            type: object
+                            properties:
+                              text:
+                                type:
+                                  - string
+                                  - "null"
+                                maxLength: 2000
+                              image_url:
+                                type: string
+                                format: uri
+                              image_content_type:
+                                type: string
+                                enum: *a41
+                            required:
+                              - text
+                            additionalProperties: false
+                        required:
+                          - method_name
+                          - rail
+                        additionalProperties: false
+                    required:
+                      - price_snapshot
+                      - payment_instructions
+                    additionalProperties: false
+                  request_id:
+                    type: string
+                    minLength: 1
+                required:
+                  - success
+                  - data
+                  - request_id
+        "409":
+          description: Quote cannot be resolved for the requested selections.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum: *a28
+                      message:
+                        type: string
+                        minLength: 1
+                      fields:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                              minLength: 1
+                            message:
+                              type: string
+                              minLength: 1
+                          required:
+                            - field
+                            - message
+                    required:
+                      - code
+                      - message
+                  request_id:
+                    type: string
+                    minLength: 1
+                required:
+                  - success
+                  - error
+                  - request_id
+  /reservations/staff-bookings:
+    post:
+      tags:
+        - reservations
+      summary: Atomically create a staff booking with customer and payment details.
+      parameters:
+        - schema:
+            type: string
+            minLength: 8
+            maxLength: 255
+          required: true
+          name: Idempotency-Key
+          in: header
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                booking:
+                  type: object
+                  properties:
+                    customer:
+                      oneOf:
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              enum:
+                                - existing
+                            customer_id:
+                              type: string
+                              format: uuid
+                            address:
+                              type: string
+                              minLength: 1
+                              maxLength: 500
+                            phone:
+                              type: string
+                              pattern: ^\d{11}$
+                            email:
+                              type: string
+                              maxLength: 320
+                              format: email
+                          required:
+                            - source
+                            - customer_id
+                          additionalProperties: false
+                        - type: object
+                          properties:
+                            source:
+                              type: string
+                              enum:
+                                - new
+                            customer:
+                              type: object
+                              properties:
+                                full_name:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 200
+                                phone:
+                                  type: string
+                                  pattern: ^\d{11}$
+                                email:
+                                  type: string
+                                  maxLength: 320
+                                  format: email
+                                address:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 500
+                                social_media:
+                                  type: string
+                                  minLength: 1
+                                  maxLength: 320
+                                notes:
+                                  type: string
+                                  maxLength: 2000
+                              required:
+                                - full_name
+                                - address
+                              additionalProperties: false
+                          required:
+                            - source
+                            - customer
+                          additionalProperties: false
+                    requested_interval:
+                      type: object
+                      properties:
+                        start:
+                          type: string
+                          format: date-time
+                        end:
+                          type: string
+                          format: date-time
+                      required:
+                        - start
+                        - end
+                    event_date:
+                      type: string
+                      pattern: ^\d{4}-\d{2}-\d{2}$
+                    fulfillment_method:
+                      type: string
+                      enum: *a36
+                    pickup_time_unspecified:
+                      type: boolean
+                    return_time_unspecified:
+                      type: boolean
+                    payment_method_id:
+                      type: string
+                      format: uuid
+                    variant_id:
+                      type: string
+                      format: uuid
+                    additional_variant_ids:
+                      type: array
+                      items:
+                        type: string
+                        format: uuid
+                      maxItems: 9
+                    lines:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          variant_id:
+                            type: string
+                            format: uuid
+                        required:
+                          - variant_id
+                        additionalProperties: false
+                      minItems: 1
+                      maxItems: 20
+                  required:
+                    - requested_interval
+                    - fulfillment_method
+                    - payment_method_id
+                    - variant_id
+                  additionalProperties: false
+                customer:
+                  oneOf:
+                    - type: object
+                      properties:
+                        source:
+                          type: string
+                          enum:
+                            - existing
+                        customer_id:
+                          type: string
+                          format: uuid
+                        address:
+                          type: string
+                          minLength: 1
+                          maxLength: 500
+                        phone:
+                          type: string
+                          pattern: ^\d{11}$
+                        email:
+                          type: string
+                          maxLength: 320
+                          format: email
+                        profile:
+                          type: object
+                          properties:
+                            full_name:
+                              type: string
+                              minLength: 1
+                              maxLength: 200
+                            phone:
+                              type: string
+                              pattern: ^\d{11}$
+                            email:
+                              type: string
+                              maxLength: 320
+                              format: email
+                            address:
+                              type: string
+                              minLength: 1
+                              maxLength: 500
+                            social_media:
+                              type:
+                                - string
+                                - "null"
+                              minLength: 1
+                              maxLength: 320
+                            notes:
+                              type:
+                                - string
+                                - "null"
+                              maxLength: 2000
+                            expected_updated_at:
+                              type: string
+                              format: date-time
+                          required:
+                            - full_name
+                            - phone
+                            - email
+                            - address
+                            - social_media
+                            - notes
+                            - expected_updated_at
+                          additionalProperties: false
+                      required:
+                        - source
+                        - customer_id
+                      additionalProperties: false
+                    - type: object
+                      properties:
+                        source:
+                          type: string
+                          enum:
+                            - new
+                        customer:
+                          type: object
+                          properties:
+                            full_name:
+                              type: string
+                              minLength: 1
+                              maxLength: 200
+                            phone:
+                              type: string
+                              pattern: ^\d{11}$
+                            email:
+                              type: string
+                              maxLength: 320
+                              format: email
+                            address:
+                              type: string
+                              minLength: 1
+                              maxLength: 500
+                            social_media:
+                              type: string
+                              minLength: 1
+                              maxLength: 320
+                            notes:
+                              type: string
+                              maxLength: 2000
+                          required:
+                            - full_name
+                            - phone
+                            - email
+                            - address
+                          additionalProperties: false
+                      required:
+                        - source
+                        - customer
+                      additionalProperties: false
+                terms_accepted:
+                  type: boolean
+                  enum:
+                    - true
+                cash_collection:
+                  type: object
+                  properties:
+                    amount_tendered_minor:
+                      type: string
+                      pattern: ^-?(0|[1-9]\d*)$
+                  required:
+                    - amount_tendered_minor
+                  additionalProperties: false
+                receipt_file_id:
+                  type: string
+                  format: uuid
+              required:
+                - booking
+                - customer
+                - terms_accepted
+              additionalProperties: false
+      responses:
+        "201":
+          description: Staff reservation created without an expiry.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - true
+                  data:
+                    type: object
+                    properties:
+                      reservation:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                          reference_code:
+                            type: string
+                            minLength: 1
+                            maxLength: 120
+                          status:
+                            type: string
+                            enum: *a37
+                          branch_id:
+                            type: string
+                            format: uuid
+                          storefront_id:
+                            type: string
+                            format: uuid
+                          variant_id:
+                            type: string
+                            format: uuid
+                          payment_method_id:
+                            type: string
+                            format: uuid
+                          fulfillment_method:
+                            type: string
+                            enum: *a36
+                          pickup_at:
+                            type: string
+                            format: date-time
+                          due_at:
+                            type: string
+                            format: date-time
+                          timezone_snapshot:
+                            type: string
+                            pattern: ^[A-Za-z_]+\/[A-Za-z_/-]+$
+                          event_date:
+                            type: string
+                            pattern: ^\d{4}-\d{2}-\d{2}$
+                          price_snapshot:
+                            type: object
+                            properties:
+                              rental_total_minor:
+                                type: string
+                                pattern: ^-?(0|[1-9]\d*)$
+                              security_required_minor:
+                                type: string
+                                pattern: ^-?(0|[1-9]\d*)$
+                              due_now_minor:
+                                type: string
+                                pattern: ^-?(0|[1-9]\d*)$
+                              currency:
+                                type: string
+                                pattern: ^[A-Z]{3}$
+                            required:
+                              - rental_total_minor
+                              - security_required_minor
+                              - due_now_minor
+                              - currency
+                            additionalProperties: false
+                          hold_expires_at:
+                            type:
+                              - string
+                              - "null"
+                            format: date-time
+                          version:
+                            type: integer
+                            exclusiveMinimum: 0
+                          created_at:
+                            type: string
+                            format: date-time
+                        required:
+                          - id
+                          - reference_code
+                          - status
+                          - branch_id
+                          - storefront_id
+                          - variant_id
+                          - payment_method_id
+                          - fulfillment_method
+                          - pickup_at
+                          - due_at
+                          - timezone_snapshot
+                          - price_snapshot
+                          - hold_expires_at
+                          - version
+                          - created_at
+                        additionalProperties: false
+                      completion_state:
+                        type: string
+                        enum: &a42
+                          - pending_confirmation
+                          - confirmed
+                          - completed
+                      next_action:
+                        type: string
+                        enum: &a43
+                          - none
+                          - merchant_review
+                          - payment_verification
+                    required:
+                      - reservation
+                      - completion_state
+                      - next_action
+                    additionalProperties: false
+                  request_id:
+                    type: string
+                    minLength: 1
+                required:
+                  - success
+                  - data
+                  - request_id
+        "409":
+          description: CAPACITY_CONFLICT, changed customer, or conflicting idempotency key.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum: *a28
+                      message:
+                        type: string
+                        minLength: 1
+                      fields:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                              minLength: 1
+                            message:
+                              type: string
+                              minLength: 1
+                          required:
+                            - field
+                            - message
+                    required:
+                      - code
+                      - message
+                  request_id:
+                    type: string
+                    minLength: 1
+                required:
+                  - success
+                  - error
+                  - request_id
+        "422":
+          description: Invalid booking or customer details.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    enum:
+                      - false
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum: *a28
+                      message:
+                        type: string
+                        minLength: 1
+                      fields:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                              minLength: 1
+                            message:
+                              type: string
+                              minLength: 1
+                          required:
+                            - field
+                            - message
+                    required:
+                      - code
+                      - message
+                  request_id:
+                    type: string
+                    minLength: 1
+                required:
+                  - success
+                  - error
+                  - request_id
   /reservations:
     post:
       tags:
         - reservations
-      summary: Staff/walk-in booking, same allocator as the public hold (TRD §4).
+      summary: Deprecated staff hold endpoint; refresh the app to use atomic booking.
       parameters:
         - schema:
             type: string
@@ -11528,162 +12275,8 @@ paths:
                 - variant_id
               additionalProperties: false
       responses:
-        "201":
-          description: Reservation created.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    enum:
-                      - true
-                  data:
-                    type: object
-                    properties:
-                      reservation:
-                        type: object
-                        properties:
-                          id:
-                            type: string
-                            format: uuid
-                          reference_code:
-                            type: string
-                            minLength: 1
-                            maxLength: 120
-                          status:
-                            type: string
-                            enum: *a37
-                          branch_id:
-                            type: string
-                            format: uuid
-                          storefront_id:
-                            type: string
-                            format: uuid
-                          variant_id:
-                            type: string
-                            format: uuid
-                          payment_method_id:
-                            type: string
-                            format: uuid
-                          fulfillment_method:
-                            type: string
-                            enum: *a36
-                          pickup_at:
-                            type: string
-                            format: date-time
-                          due_at:
-                            type: string
-                            format: date-time
-                          timezone_snapshot:
-                            type: string
-                            pattern: ^[A-Za-z_]+\/[A-Za-z_/-]+$
-                          event_date:
-                            type: string
-                            pattern: ^\d{4}-\d{2}-\d{2}$
-                          price_snapshot:
-                            type: object
-                            properties:
-                              rental_total_minor:
-                                type: string
-                                pattern: ^-?(0|[1-9]\d*)$
-                              security_required_minor:
-                                type: string
-                                pattern: ^-?(0|[1-9]\d*)$
-                              due_now_minor:
-                                type: string
-                                pattern: ^-?(0|[1-9]\d*)$
-                              currency:
-                                type: string
-                                pattern: ^[A-Z]{3}$
-                            required:
-                              - rental_total_minor
-                              - security_required_minor
-                              - due_now_minor
-                              - currency
-                            additionalProperties: false
-                          hold_expires_at:
-                            type:
-                              - string
-                              - "null"
-                            format: date-time
-                          version:
-                            type: integer
-                            exclusiveMinimum: 0
-                          created_at:
-                            type: string
-                            format: date-time
-                        required:
-                          - id
-                          - reference_code
-                          - status
-                          - branch_id
-                          - storefront_id
-                          - variant_id
-                          - payment_method_id
-                          - fulfillment_method
-                          - pickup_at
-                          - due_at
-                          - timezone_snapshot
-                          - price_snapshot
-                          - hold_expires_at
-                          - version
-                          - created_at
-                        additionalProperties: false
-                      payment_instructions:
-                        type: object
-                        properties:
-                          method_name:
-                            type: string
-                            minLength: 1
-                          rail:
-                            type: string
-                            enum: *a39
-                          qr_image_url:
-                            type: string
-                          destination_note:
-                            type: string
-                            maxLength: 2000
-                          material_url:
-                            type: string
-                          material_content_type:
-                            type: string
-                            enum: *a40
-                          renter_steps:
-                            type: object
-                            properties:
-                              text:
-                                type:
-                                  - string
-                                  - "null"
-                                maxLength: 2000
-                              image_url:
-                                type: string
-                                format: uri
-                              image_content_type:
-                                type: string
-                                enum: *a41
-                            required:
-                              - text
-                            additionalProperties: false
-                        required:
-                          - method_name
-                          - rail
-                        additionalProperties: false
-                    required:
-                      - reservation
-                      - payment_instructions
-                    additionalProperties: false
-                  request_id:
-                    type: string
-                    minLength: 1
-                required:
-                  - success
-                  - data
-                  - request_id
         "409":
-          description: CAPACITY_CONFLICT.
+          description: The staff client must refresh before creating a reservation.
           content:
             application/json:
               schema:
@@ -12335,16 +12928,10 @@ paths:
                         additionalProperties: false
                       completion_state:
                         type: string
-                        enum:
-                          - pending_confirmation
-                          - confirmed
-                          - completed
+                        enum: *a42
                       next_action:
                         type: string
-                        enum:
-                          - none
-                          - merchant_review
-                          - payment_verification
+                        enum: *a43
                     required:
                       - reservation
                       - completion_state
@@ -15080,7 +15667,7 @@ paths:
                             format: uuid
                           status:
                             type: string
-                            enum: *a42
+                            enum: *a44
                           available_at:
                             type:
                               - string
@@ -15185,7 +15772,7 @@ paths:
                             format: uuid
                           status:
                             type: string
-                            enum: *a42
+                            enum: *a44
                           available_at:
                             type:
                               - string
@@ -15400,7 +15987,7 @@ paths:
                           properties:
                             entity:
                               type: string
-                              enum: *a43
+                              enum: *a45
                             id:
                               type: string
                               format: uuid
@@ -15684,7 +16271,7 @@ paths:
           in: query
         - schema:
             type: string
-            enum: *a44
+            enum: *a46
             default: active
           required: false
           name: status
@@ -17748,7 +18335,7 @@ paths:
           in: query
         - schema:
             type: string
-            enum: &a46
+            enum: &a48
               - reserved
               - rented
               - unavailable
@@ -17899,7 +18486,7 @@ paths:
                                   format: uuid
                                 readiness:
                                   type: string
-                                  enum: *a45
+                                  enum: *a47
                               required:
                                 - id
                                 - readiness
@@ -17915,7 +18502,7 @@ paths:
                                     maxLength: 200
                                   type:
                                     type: string
-                                    enum: *a46
+                                    enum: *a48
                                   period:
                                     type: object
                                     properties:
@@ -18446,7 +19033,7 @@ paths:
                                           maximum: 9007199254740991
                                         status:
                                           type: string
-                                          enum: &a47
+                                          enum: &a49
                                             - pending_confirmation
                                             - confirmed
                                             - picked_up
@@ -18531,7 +19118,7 @@ paths:
                                           maximum: 9007199254740991
                                         status:
                                           type: string
-                                          enum: *a47
+                                          enum: *a49
                                       required:
                                         - id
                                         - source
@@ -18703,7 +19290,7 @@ paths:
                                   format: date-time
                                 booking_channel:
                                   type: string
-                                  enum: *a48
+                                  enum: *a50
                                 status:
                                   type: string
                                   enum:
@@ -19648,7 +20235,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -19845,7 +20432,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -20049,7 +20636,7 @@ paths:
                         format: uuid
                       booking_channel:
                         type: string
-                        enum: *a48
+                        enum: *a50
                       status:
                         type: string
                         enum: *a1
@@ -20246,7 +20833,7 @@ paths:
                         type: array
                         items:
                           type: string
-                          enum: *a49
+                          enum: *a51
                         maxItems: 8
                       version:
                         type: integer
@@ -20588,7 +21175,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -20785,7 +21372,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -21028,7 +21615,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -21225,7 +21812,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -21499,7 +22086,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -21696,7 +22283,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -21965,7 +22552,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -22162,7 +22749,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -22435,7 +23022,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -22632,7 +23219,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -22905,7 +23492,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -23102,7 +23689,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -23370,7 +23957,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -23567,7 +24154,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -23835,7 +24422,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -24032,7 +24619,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -24303,7 +24890,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -24500,7 +25087,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -24771,7 +25358,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -24968,7 +25555,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -25259,7 +25846,7 @@ paths:
                             format: uuid
                           booking_channel:
                             type: string
-                            enum: *a48
+                            enum: *a50
                           status:
                             type: string
                             enum: *a1
@@ -25456,7 +26043,7 @@ paths:
                             type: array
                             items:
                               type: string
-                              enum: *a49
+                              enum: *a51
                             maxItems: 8
                           version:
                             type: integer
@@ -26353,7 +26940,7 @@ paths:
                               type:
                                 - string
                                 - "null"
-                              enum: &a51
+                              enum: &a53
                                 - requested
                                 - processing
                                 - completed
@@ -26734,7 +27321,7 @@ paths:
                   pattern: ^[A-Z]{3}$
                 purpose:
                   type: string
-                  enum: &a50
+                  enum: &a52
                     - rental_refund
                     - security_deposit_release
                     - goodwill_adjustment
@@ -26781,10 +27368,10 @@ paths:
                             pattern: ^[A-Z]{3}$
                           purpose:
                             type: string
-                            enum: *a50
+                            enum: *a52
                           status:
                             type: string
-                            enum: *a51
+                            enum: *a53
                           merchant_reference:
                             type:
                               - string
@@ -28271,7 +28858,7 @@ paths:
                         pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
                       status:
                         type: string
-                        enum: &a53
+                        enum: &a55
                           - draft
                           - published
                           - suspended
@@ -28322,7 +28909,7 @@ paths:
                                 format: uuid
                               theme:
                                 type: string
-                                enum: *a52
+                                enum: *a54
                             required:
                               - display_name
                               - tagline
@@ -28556,7 +29143,7 @@ paths:
                             properties:
                               format:
                                 type: string
-                                enum: &a54
+                                enum: &a56
                                   - text
                                   - images
                                 default: text
@@ -28584,7 +29171,7 @@ paths:
                                   type: string
                                   format: uuid
                                 maxItems: 6
-                                default: &a55 []
+                                default: &a57 []
                               delivery:
                                 type: object
                                 properties:
@@ -28620,7 +29207,7 @@ paths:
                             type: object
                             additionalProperties:
                               type: string
-                            default: &a56 {}
+                            default: &a58 {}
                         required:
                           - version
                           - effective_at
@@ -28808,7 +29395,7 @@ paths:
                           format: uuid
                         theme:
                           type: string
-                          enum: *a52
+                          enum: *a54
                       required:
                         - display_name
                         - tagline
@@ -29025,7 +29612,7 @@ paths:
                         pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
                       status:
                         type: string
-                        enum: *a53
+                        enum: *a55
                       version:
                         type: integer
                         exclusiveMinimum: 0
@@ -29073,7 +29660,7 @@ paths:
                                 format: uuid
                               theme:
                                 type: string
-                                enum: *a52
+                                enum: *a54
                             required:
                               - display_name
                               - tagline
@@ -29307,7 +29894,7 @@ paths:
                             properties:
                               format:
                                 type: string
-                                enum: *a54
+                                enum: *a56
                                 default: text
                               rental:
                                 type: string
@@ -29333,7 +29920,7 @@ paths:
                                   type: string
                                   format: uuid
                                 maxItems: 6
-                                default: *a55
+                                default: *a57
                               delivery:
                                 type: object
                                 properties:
@@ -29369,7 +29956,7 @@ paths:
                             type: object
                             additionalProperties:
                               type: string
-                            default: *a56
+                            default: *a58
                         required:
                           - version
                           - effective_at
@@ -29682,7 +30269,7 @@ paths:
                         pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
                       status:
                         type: string
-                        enum: *a53
+                        enum: *a55
                       version:
                         type: integer
                         exclusiveMinimum: 0
@@ -29730,7 +30317,7 @@ paths:
                                 format: uuid
                               theme:
                                 type: string
-                                enum: *a52
+                                enum: *a54
                             required:
                               - display_name
                               - tagline
@@ -29964,7 +30551,7 @@ paths:
                             properties:
                               format:
                                 type: string
-                                enum: *a54
+                                enum: *a56
                                 default: text
                               rental:
                                 type: string
@@ -29990,7 +30577,7 @@ paths:
                                   type: string
                                   format: uuid
                                 maxItems: 6
-                                default: *a55
+                                default: *a57
                               delivery:
                                 type: object
                                 properties:
@@ -30026,7 +30613,7 @@ paths:
                             type: object
                             additionalProperties:
                               type: string
-                            default: *a56
+                            default: *a58
                         required:
                           - version
                           - effective_at
@@ -30204,7 +30791,7 @@ paths:
                         pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
                       status:
                         type: string
-                        enum: *a53
+                        enum: *a55
                       version:
                         type: integer
                         exclusiveMinimum: 0
@@ -30252,7 +30839,7 @@ paths:
                                 format: uuid
                               theme:
                                 type: string
-                                enum: *a52
+                                enum: *a54
                             required:
                               - display_name
                               - tagline
@@ -30486,7 +31073,7 @@ paths:
                             properties:
                               format:
                                 type: string
-                                enum: *a54
+                                enum: *a56
                                 default: text
                               rental:
                                 type: string
@@ -30512,7 +31099,7 @@ paths:
                                   type: string
                                   format: uuid
                                 maxItems: 6
-                                default: *a55
+                                default: *a57
                               delivery:
                                 type: object
                                 properties:
@@ -30548,7 +31135,7 @@ paths:
                             type: object
                             additionalProperties:
                               type: string
-                            default: *a56
+                            default: *a58
                         required:
                           - version
                           - effective_at
@@ -30726,7 +31313,7 @@ paths:
                         pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
                       status:
                         type: string
-                        enum: *a53
+                        enum: *a55
                       version:
                         type: integer
                         exclusiveMinimum: 0
@@ -30774,7 +31361,7 @@ paths:
                                 format: uuid
                               theme:
                                 type: string
-                                enum: *a52
+                                enum: *a54
                             required:
                               - display_name
                               - tagline
@@ -31008,7 +31595,7 @@ paths:
                             properties:
                               format:
                                 type: string
-                                enum: *a54
+                                enum: *a56
                                 default: text
                               rental:
                                 type: string
@@ -31034,7 +31621,7 @@ paths:
                                   type: string
                                   format: uuid
                                 maxItems: 6
-                                default: *a55
+                                default: *a57
                               delivery:
                                 type: object
                                 properties:
@@ -31070,7 +31657,7 @@ paths:
                             type: object
                             additionalProperties:
                               type: string
-                            default: *a56
+                            default: *a58
                         required:
                           - version
                           - effective_at
@@ -31230,7 +31817,7 @@ paths:
                   properties:
                     format:
                       type: string
-                      enum: *a54
+                      enum: *a56
                       default: text
                     rental:
                       type: string
@@ -31256,7 +31843,7 @@ paths:
                         type: string
                         format: uuid
                       maxItems: 6
-                      default: *a55
+                      default: *a57
                     delivery:
                       type: object
                       properties:
@@ -31312,7 +31899,7 @@ paths:
                         pattern: ^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$
                       status:
                         type: string
-                        enum: *a53
+                        enum: *a55
                       version:
                         type: integer
                         exclusiveMinimum: 0
@@ -31360,7 +31947,7 @@ paths:
                                 format: uuid
                               theme:
                                 type: string
-                                enum: *a52
+                                enum: *a54
                             required:
                               - display_name
                               - tagline
@@ -31594,7 +32181,7 @@ paths:
                             properties:
                               format:
                                 type: string
-                                enum: *a54
+                                enum: *a56
                                 default: text
                               rental:
                                 type: string
@@ -31620,7 +32207,7 @@ paths:
                                   type: string
                                   format: uuid
                                 maxItems: 6
-                                default: *a55
+                                default: *a57
                               delivery:
                                 type: object
                                 properties:
@@ -31656,7 +32243,7 @@ paths:
                             type: object
                             additionalProperties:
                               type: string
-                            default: *a56
+                            default: *a58
                         required:
                           - version
                           - effective_at
@@ -33793,7 +34380,7 @@ paths:
                               pattern: ^[A-Z]{3}$
                             status:
                               type: string
-                              enum: &a57
+                              enum: &a59
                                 - pending
                                 - verified
                                 - failed
@@ -33986,7 +34573,7 @@ paths:
                             pattern: ^[A-Z]{3}$
                           status:
                             type: string
-                            enum: *a57
+                            enum: *a59
                           reference:
                             type: string
                             minLength: 1

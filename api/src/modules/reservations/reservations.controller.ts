@@ -4,6 +4,9 @@ import type { PermissionCode, TenantStatus } from '@drezivo/contracts';
 
 import { ValidationError } from '../../shared/errors.js';
 import { sendSuccess } from '../../shared/response.js';
+import { createAtomicStaffReservation } from './reservations.atomic.service.js';
+import { quoteStaffReservation } from './reservations.command.service.js';
+import { staffReservationAtomicCreateRequest } from '@drezivo/contracts';
 import {
   attachReservationReceipt,
   cancelReservation,
@@ -68,6 +71,23 @@ export async function getStaffReservationAvailabilityCheckController(
   const query = req.reservationAvailabilityCheckQuery;
   if (!query) throw new ValidationError('A valid reservation availability check query is required.');
   sendSuccess(req, res, await getStaffReservationAvailabilityCheck(requireContext(req), query));
+}
+
+export async function quoteStaffReservationController(req: Request, res: Response): Promise<void> {
+  const request = req.reservationCreateRequest;
+  if (!request) throw new ValidationError('Staff quote request is invalid.');
+  sendSuccess(req, res, await quoteStaffReservation(requireContext(req), request));
+}
+
+export async function createAtomicStaffReservationController(req: Request, res: Response): Promise<void> {
+  const key = req.reservationIdempotencyKey;
+  if (!key) throw new ValidationError('A valid Idempotency-Key header is required.');
+  const parsed = staffReservationAtomicCreateRequest.safeParse(req.body);
+  if (!parsed.success) throw new ValidationError('Staff reservation request is invalid.');
+  const result = await createAtomicStaffReservation(
+    { ...requireContext(req), requestId: req.requestId, idempotencyKey: key }, parsed.data,
+  );
+  res.status(result.status).json(result.body);
 }
 
 export async function createStaffReservationController(req: Request, res: Response): Promise<void> {
