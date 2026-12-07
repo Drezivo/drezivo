@@ -824,24 +824,23 @@ function ScheduleRow({
   );
 }
 
-/** Distinguishes realized rental fees from upcoming bookings in the estimate. */
 function expectedSalesNote(
   reservations: number,
   startMonth: string | null,
   endMonth: string | null
 ): string {
   const range = startMonth || endMonth ? "for the selected months" : "across all time";
-  const upcoming =
+  const paid =
     reservations === 0
-      ? "no upcoming confirmed bookings"
-      : `${reservations.toLocaleString("en-PH")} upcoming confirmed ${reservations === 1 ? "booking" : "bookings"}`;
-  return `Completed rental fees + ${upcoming} ${range}`;
+      ? "No paid eligible bookings"
+      : `${reservations.toLocaleString("en-PH")} paid ${reservations === 1 ? "booking" : "bookings"}`;
+  return `${paid} ${range}, grouped by pickup month`;
 }
 
 function monthlyProjectionNote(reservations: number): string {
   if (reservations === 0)
-    return "Completed rental fees + no upcoming confirmed bookings this month";
-  return `Completed rental fees + ${reservations.toLocaleString("en-PH")} upcoming confirmed ${reservations === 1 ? "reservation" : "reservations"} this month`;
+    return "No paid eligible bookings with pickup this month";
+  return `${reservations.toLocaleString("en-PH")} paid ${reservations === 1 ? "booking" : "bookings"} with pickup this month`;
 }
 
 function PerformanceMetric({

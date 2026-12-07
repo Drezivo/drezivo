@@ -196,13 +196,13 @@ describe("DashboardOverview", () => {
     expect(screen.getByText("₱12,500.00")).toBeVisible();
     expect(
       screen.getByText(
-        "Completed rental fees + 4 upcoming confirmed bookings across all time"
+        "4 paid bookings across all time, grouped by pickup month"
       )
     ).toBeVisible();
     expect(screen.getByText("Projected Sales This Month")).toBeVisible();
     expect(screen.getByText("₱53,000.00")).toBeVisible();
     expect(
-      screen.getByText("Completed rental fees + 2 upcoming confirmed reservations this month")
+      screen.getByText("2 paid bookings with pickup this month")
     ).toBeVisible();
     expect(screen.queryByText("Average Rental Value")).not.toBeInTheDocument();
     expect(screen.queryByText(/sample|prototype|maria|2025/i)).not.toBeInTheDocument();
@@ -219,7 +219,7 @@ describe("DashboardOverview", () => {
     expect(screen.queryByText("Expected Total Sales")).not.toBeInTheDocument();
   });
 
-  it("explains the projection when there are no upcoming confirmed reservations", async () => {
+  it("explains the projection when there are no paid bookings", async () => {
     dashboardApi.getDashboardOverview.mockResolvedValue({
       data: {
         ...overview,
@@ -233,7 +233,7 @@ describe("DashboardOverview", () => {
 
     expect(
       await screen.findByText(
-        "Completed rental fees + no upcoming confirmed bookings across all time"
+        "No paid eligible bookings across all time, grouped by pickup month"
       )
     ).toBeVisible();
   });
@@ -518,7 +518,7 @@ describe("DashboardOverview", () => {
     );
     expect(
       screen.getByText(
-        "Completed rental fees + no upcoming confirmed bookings across all time"
+        "No paid eligible bookings across all time, grouped by pickup month"
       )
     ).toBeVisible();
   });
