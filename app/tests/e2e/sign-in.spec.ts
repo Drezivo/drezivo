@@ -7,7 +7,7 @@ test.describe("staff sign-in", () => {
     await expect(page.getByTestId("staff-sign-in-form")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Drezivo for professionals" })).toBeVisible();
     await expect(page.getByLabel("Email")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(1);
     await expect(page.getByRole("button", { name: /WhatsApp|Apple/i })).toHaveCount(0);
     await expect(page.locator(".cl-card, #clerk-components, .cl-rootBox")).toHaveCount(0);

@@ -68,6 +68,17 @@ describe("DashboardShell", () => {
     delete document.documentElement.dataset["dashboardTheme"];
   });
 
+  it("loads the sidebar brand image directly from the local asset", () => {
+    render(
+      <DashboardShell>
+        <div>Shell content</div>
+      </DashboardShell>
+    );
+
+    const brandLink = screen.getByRole("link", { name: "Drezivo calendar" });
+    expect(brandLink.querySelector("img")).toHaveAttribute("src", "/brand/drezivo-mark.png");
+  });
+
   it("lists Calendar first and marks it active on the workspace home", () => {
     render(
       <DashboardShell>

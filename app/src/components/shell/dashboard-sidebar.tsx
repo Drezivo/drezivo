@@ -47,6 +47,7 @@ function DrezivoMark() {
   return (
     <Image
       src="/brand/drezivo-mark.png"
+      unoptimized
       alt=""
       aria-hidden="true"
       width={497}
