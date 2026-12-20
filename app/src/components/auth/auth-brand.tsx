@@ -5,6 +5,7 @@ export function AuthBrand() {
     <div className="flex items-center justify-center gap-3">
       <Image
         src="/brand/drezivo-mark.png"
+        unoptimized
         alt=""
         aria-hidden="true"
         width={497}

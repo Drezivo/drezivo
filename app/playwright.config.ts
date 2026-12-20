@@ -10,6 +10,7 @@ const bravePath = configuredBrave ?? (!isCI && defaultBrave && existsSync(defaul
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  outputDir: "./test-results",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -17,7 +18,9 @@ export default defineConfig({
   reporter: [["html", { open: "never" }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    trace: "on-first-retry",
+    trace: "off",
+    screenshot: "off",
+    video: "on",
   },
   projects: [
     { name: bravePath ? "brave" : "chromium", use: { ...devices["Desktop Chrome"], ...(bravePath ? { launchOptions: { executablePath: bravePath } } : {}) } },
