@@ -190,6 +190,22 @@ export async function readStaffFileObject(
   return result.rows[0] ?? null;
 }
 
+/** Prevents shared storefront asset records from exposing linked payment evidence directly. */
+export async function hasPaymentFileReference(
+  client: PoolClient,
+  input: { tenantId: string; fileId: string },
+): Promise<boolean> {
+  const result = await client.query<{ referenced: boolean }>(
+    `SELECT (
+      EXISTS (SELECT 1 FROM payment_method pm WHERE pm.tenant_id = $1 AND (pm.qr_file_id = $2::uuid OR pm.material_file_id = $2::uuid))
+      OR EXISTS (SELECT 1 FROM payment_receipt pr WHERE pr.tenant_id = $1 AND pr.file_id = $2::uuid)
+      OR EXISTS (SELECT 1 FROM subscription_payment sp WHERE sp.tenant_id = $1 AND sp.proof_file_id = $2::uuid)
+    ) AS referenced`,
+    [input.tenantId, input.fileId],
+  );
+  return result.rows[0]?.referenced !== false;
+}
+
 export async function acceptFileObject(
   client: PoolClient,
   input: {

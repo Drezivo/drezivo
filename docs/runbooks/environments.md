@@ -177,6 +177,7 @@ naming convention) once TRD §12's "remaining selection" of hosting plans/region
 - `OBJECT_STORAGE_FORCE_PATH_STYLE` — `false` for R2; `true` for loopback MinIO.
 - `OBJECT_STORAGE_UPLOADS_ENABLED` — production cutover gate for issuing new upload URLs. If omitted
   in production it defaults to `false`; outside production it defaults to `true`.
+- `DIRECT_STAFF_MEDIA_ENABLED` — API rollout switch for short-lived direct catalogue and eligible storefront image grants. Defaults to `false`; leave disabled until cache metadata, R2 access and the fallback have been verified.
 - `MEDIA_PUBLIC_ORIGIN` — exact API origin used for absolute media URLs: for example, the matching
   `https://api-preview.drezivo.shop` or `https://api.drezivo.shop`. Required in staging/production;
   local development may use an API loopback origin.
@@ -240,6 +241,7 @@ naming convention) once TRD §12's "remaining selection" of hosting plans/region
 - `NEXT_PUBLIC_API_ORIGIN` — the browser-reachable API origin used by the authenticated onboarding
   client. This is an origin only, without a secret or token; Clerk still supplies the bearer token
   for each request.
+- `NEXT_PUBLIC_DIRECT_STAFF_MEDIA_ENABLED` — build-time app rollout switch; set to `true` only when the API grant switch is enabled and verified. Defaults to off.
 - `NEXT_PUBLIC_APP_ENV` — surfaces the environment name in client UI (e.g., a staging banner)
   without leaking anything sensitive.
 - `NEXT_PUBLIC_STOREFRONT_ORIGIN` — public origin of `web`, used by Storefront pages to show and
@@ -268,7 +270,7 @@ R2-backed image URLs point to the matching API host. Public storefront images us
 API-host Worker cache for 45 seconds, with a direct API stream and Cloudflare Cache Rule as the
 fail-open path. The API outbox worker purges Cloudflare tenant cache tags. Staff, preview, and guest
 images call the API with the relevant Clerk, preview-session, or reservation-scoped grant headers
-and use `private, no-store`; web/app do not proxy image bytes or hold the media grant secret. Vercel
+and use `private, no-store`. The optional staff image path issues a 45-second signed R2 URL for eligible catalogue and storefront images only after authorization and an explicit private no-store metadata check; payment-linked and other files fall back to streaming. Web/app do not hold the media grant secret. Vercel
 continues to host the web/app pages and bundled assets. Staff PDF documents retain their app route.
 See [`private-media-delivery.md`](private-media-delivery.md) and
 [`cloudflare-media-worker-setup.md`](cloudflare-media-worker-setup.md).

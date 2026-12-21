@@ -1,4 +1,4 @@
-import type { ObjectStorage } from '../../integrations/storage/object-storage.js';
+import type { ObjectStorage, StoredObjectMetadata } from '../../integrations/storage/object-storage.js';
 import { MAX_STORED_OBJECT_READ_BYTES } from '../../integrations/storage/object-storage.js';
 import { objectStorage } from '../../integrations/storage/s3-compatible-object-storage.js';
 import type { FileStreamResponse } from './file-stream.js';
@@ -24,6 +24,7 @@ export interface SelectedMediaObject {
   versionId: string | null;
   contentType: FileStreamResponse['mimeType'];
   byteSize: number;
+  metadata?: StoredObjectMetadata;
 }
 
 /** Selects an accepted generated variant when one is ready; otherwise reads the original object. */
@@ -44,6 +45,7 @@ export async function selectMediaObject(
   let versionId = input.versionId;
   let contentType = input.mimeType;
   let byteSize = input.byteSize;
+  let selectedMetadata: StoredObjectMetadata | undefined;
 
   if (
     input.width !== null &&
@@ -70,10 +72,11 @@ export async function selectMediaObject(
         versionId = null;
         contentType = 'image/webp';
         byteSize = metadata.contentLength;
+        selectedMetadata = metadata;
       }
     }
   }
-  return { storageKey, versionId, contentType, byteSize };
+  return { storageKey, versionId, contentType, byteSize, ...(selectedMetadata ? { metadata: selectedMetadata } : {}) };
 }
 
 export async function createMediaReadGrant(

@@ -82,16 +82,19 @@ describe('file.image_variants.generate_requested worker', () => {
       {
         storageKey: `tenant-files/${tenantId}/catalogue-images/${fileId}/variants/v1/320.webp`,
         contentType: 'image/webp',
+        cacheControl: 'private, no-store',
         body: Buffer.from('webp-320'),
       },
       {
         storageKey: `tenant-files/${tenantId}/catalogue-images/${fileId}/variants/v1/960.webp`,
         contentType: 'image/webp',
+        cacheControl: 'private, no-store',
         body: Buffer.from('webp-960'),
       },
       {
         storageKey: `tenant-files/${tenantId}/catalogue-images/${fileId}/variants/v1/1600.webp`,
         contentType: 'image/webp',
+        cacheControl: 'private, no-store',
         body: Buffer.from('webp-1600'),
       },
     ]);

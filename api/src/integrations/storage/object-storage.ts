@@ -28,6 +28,7 @@ export interface StoredObjectRead {
 export interface StoredObjectMetadata {
   contentType: string | null;
   contentLength: number | null;
+  cacheControl?: string | null;
 }
 
 export interface ObjectStorage {
@@ -47,7 +48,7 @@ export interface ObjectStorage {
     signal?: AbortSignal;
   }): Promise<StoredObjectRead | null>;
   headObject?(storageKey: string): Promise<StoredObjectMetadata | null>;
-  putObject?(input: { storageKey: string; contentType: string; body: Uint8Array; signal?: AbortSignal }): Promise<void>;
+  putObject?(input: { storageKey: string; contentType: string; body: Uint8Array; cacheControl?: string; signal?: AbortSignal }): Promise<void>;
   inspectUploadedObject(
     storageKey: string,
     maxByteSize: number,

@@ -37,6 +37,13 @@ describe('staff media route', () => {
     expect(response.headers['cache-control']).toBe('private, no-store');
   });
 
+  it('denies anonymous direct grant requests without caching them', async () => {
+    auth.getAuth.mockReturnValue({ userId: null });
+    const response = await request(buildApp()).get('/api/v1/files/media/staff/00000000-0000-4000-8000-000000000101/grant?w=960');
+    expect(response.status).toBe(401);
+    expect(response.headers['cache-control']).toBe('private, no-store');
+  });
+
   it('limits the public cache header to the plans route', async () => {
     const app = buildApp();
     const plans = await request(app).get('/api/v1/plans');
