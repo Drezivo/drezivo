@@ -91,7 +91,7 @@ export function createFileImageVariantsHandler(
         if (!storageKey || !body || body.byteLength < 1 || body.byteLength > MAX_STORED_OBJECT_READ_BYTES) {
           throw new PermanentOutboxError('Generated image derivative metadata is invalid.');
         }
-        await putObject({ storageKey, contentType: 'image/webp', body });
+        await putObject({ storageKey, contentType: 'image/webp', body, cacheControl: 'private, no-store' });
       }
     });
   };

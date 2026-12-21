@@ -93,6 +93,12 @@ export const uploadAuthorizationResponse = z.object({
 });
 export type UploadAuthorizationResponse = z.infer<typeof uploadAuthorizationResponse>;
 
+export const staffImageReadGrant = z.object({
+  read_url: z.string().url(),
+  expires_at: isoInstant,
+}).strict().nullable();
+export type StaffImageReadGrant = z.infer<typeof staffImageReadGrant>;
+
 /** POST /uploads/{fileId}/finalize request body. Requires `Idempotency-Key`. */
 export const uploadFinalizeRequest = z.object({}).strict();
 export type UploadFinalizeRequest = z.infer<typeof uploadFinalizeRequest>;

@@ -1,11 +1,13 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
+import { staffImageReadGrant } from '@drezivo/contracts';
 import type { ComponentProps } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const API_ORIGIN = process.env['NEXT_PUBLIC_API_ORIGIN'];
+const DIRECT_MEDIA_ENABLED = process.env['NEXT_PUBLIC_DIRECT_STAFF_MEDIA_ENABLED'] === 'true';
 
 type ImageProps = ComponentProps<'img'>;
 
@@ -14,6 +16,9 @@ export function StaffMediaImage(props: ImageProps) {
   const { getToken } = useAuth();
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [isDirect, setIsDirect] = useState(false);
+  const [reload, setReload] = useState(0);
+  const directFailures = useRef({ key: '', count: 0 });
   const media = parseStaffMediaUrl(props.src);
   const mediaUrl = media?.url;
   const branchId = media?.branchId;
@@ -22,10 +27,13 @@ export function StaffMediaImage(props: ImageProps) {
     const requestUrl = mediaUrl;
     const activeBranchId = branchId;
     if (!requestUrl || !activeBranchId) return;
+    const key = requestUrl + '|' + activeBranchId;
+    if (directFailures.current.key !== key) directFailures.current = { key, count: 0 };
     let cancelled = false;
     let currentObjectUrl: string | null = null;
     let timer: number | null = null;
     setObjectUrl(null);
+    setIsDirect(false);
     setFailed(false);
 
     async function load(attempt: number): Promise<void> {
@@ -35,6 +43,28 @@ export function StaffMediaImage(props: ImageProps) {
         if (!token) {
           if (!cancelled) setFailed(true);
           return;
+        }
+        if (DIRECT_MEDIA_ENABLED && directFailures.current.count < 2) {
+          try {
+            const grantUrl = new URL(requestUrl);
+            grantUrl.pathname += '/grant';
+            const grantResponse = await fetch(grantUrl.toString(), {
+              cache: 'no-store', credentials: 'omit',
+              headers: { Authorization: 'Bearer ' + token, 'X-Drezivo-Branch-Id': activeBranchId },
+              signal: AbortSignal.timeout(15_000),
+            });
+            if (grantResponse.ok) {
+              const envelope: unknown = await grantResponse.json();
+              const candidate = envelope && typeof envelope === 'object' && 'success' in envelope && envelope.success === true && 'data' in envelope ? envelope.data : undefined;
+              const parsed = staffImageReadGrant.safeParse(candidate);
+              if (parsed.success && parsed.data && isSafeDirectGrant(parsed.data.read_url, parsed.data.expires_at)) {
+                if (!cancelled) { setIsDirect(true); setObjectUrl(parsed.data.read_url); }
+                return;
+              }
+            }
+          } catch {
+            // A grant failure retains the existing authenticated stream fallback.
+          }
         }
         const response = await fetch(requestUrl, {
           cache: 'no-store',
@@ -79,7 +109,7 @@ export function StaffMediaImage(props: ImageProps) {
       if (timer !== null) window.clearTimeout(timer);
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
     };
-  }, [getToken, mediaUrl, branchId]);
+  }, [getToken, mediaUrl, branchId, reload]);
 
   if (!media) {
     // eslint-disable-next-line @next/next/no-img-element -- local previews and non-R2 assets keep native image behavior.
@@ -97,8 +127,16 @@ export function StaffMediaImage(props: ImageProps) {
     );
   }
 
-  // eslint-disable-next-line @next/next/no-img-element -- bytes are fetched from the API using Clerk headers.
-  return <img {...props} src={objectUrl} srcSet={undefined} alt={props.alt ?? ''} />;
+  // eslint-disable-next-line @next/next/no-img-element -- private media uses an authorized grant or blob.
+  return <img {...props} src={objectUrl} srcSet={undefined} referrerPolicy="no-referrer" alt={props.alt ?? ''} onError={(event) => {
+    if (isDirect) {
+      directFailures.current.count += 1;
+      setReload((value) => value + 1);
+    } else {
+      setFailed(true);
+      props.onError?.(event);
+    }
+  }} />;
 }
 
 function parseStaffMediaUrl(source: string | undefined): { url: string; branchId: string } | null {
@@ -120,4 +158,15 @@ function parseStaffMediaUrl(source: string | undefined): { url: string; branchId
   } catch {
     return null;
   }
+}
+
+function isSafeDirectGrant(value: string, expiresAt: string): boolean {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    const local = (host === 'localhost' || host === '127.0.0.1') && process.env.NODE_ENV !== 'production';
+    const remaining = Date.parse(expiresAt) - Date.now();
+    return (url.protocol === 'https:' && host.endsWith('.r2.cloudflarestorage.com') || local && url.protocol === 'http:') &&
+      !url.username && !url.password && remaining > 5_000 && remaining <= 60_000;
+  } catch { return false; }
 }

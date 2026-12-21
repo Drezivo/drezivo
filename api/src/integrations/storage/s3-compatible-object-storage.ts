@@ -168,6 +168,7 @@ export class S3CompatibleObjectStorage implements ObjectStorage {
       );
       return {
         contentType: normalizeContentType(response.ContentType),
+        cacheControl: response.CacheControl ?? null,
         contentLength: Number.isSafeInteger(response.ContentLength)
           ? response.ContentLength ?? null
           : null,
@@ -178,7 +179,7 @@ export class S3CompatibleObjectStorage implements ObjectStorage {
     }
   }
 
-  async putObject(input: { storageKey: string; contentType: string; body: Uint8Array; signal?: AbortSignal }): Promise<void> {
+  async putObject(input: { storageKey: string; contentType: string; body: Uint8Array; cacheControl?: string; signal?: AbortSignal }): Promise<void> {
     try {
       await this.client.send(
         new PutObjectCommand({
@@ -186,6 +187,7 @@ export class S3CompatibleObjectStorage implements ObjectStorage {
           Key: input.storageKey,
           ContentType: input.contentType,
           ContentLength: input.body.byteLength,
+          ...(input.cacheControl ? { CacheControl: input.cacheControl } : {}),
           Body: input.body,
         }),
         ...(input.signal ? [{ abortSignal: input.signal }] : []),

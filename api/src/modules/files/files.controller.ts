@@ -8,8 +8,9 @@ import type {
 } from '@drezivo/contracts';
 
 import { ValidationError } from '../../shared/errors.js';
+import { sendSuccess } from '../../shared/response.js';
 import { streamFileResponse } from './file-stream.js';
-import { authorizeUpload, finalizeUpload, readStaffFile } from './files.service.js';
+import { authorizeStaffImage, authorizeUpload, finalizeUpload, readStaffFile } from './files.service.js';
 
 export async function authorizeUploadController(req: Request, res: Response): Promise<void> {
   const result = await authorizeUpload({
@@ -31,6 +32,19 @@ export async function finalizeUploadController(req: Request, res: Response): Pro
     fileId,
   });
   res.status(result.status).json(result.body);
+}
+
+export async function authorizeStaffImageController(req: Request, res: Response): Promise<void> {
+  const fileId = fileObjectId.parse((req.params as { fileId: unknown }).fileId);
+  const context = req.tenantContext;
+  const principalId = req.clerkPrincipal?.clerkUserId;
+  if (!context || !principalId) throw new ValidationError('Workspace context is required.');
+  const grant = await authorizeStaffImage({
+    tenantId: context.tenantId, membershipId: context.membershipId, principalId,
+    permissionCodes: context.permissionCodes, effectiveTenantStatus: context.effectiveTenantStatus,
+    branchId: context.activeBranchId, requestId: req.requestId, fileId, width: parseImageWidth(req.query.w),
+  });
+  sendSuccess(req, res, grant);
 }
 
 export async function readStaffFileController(

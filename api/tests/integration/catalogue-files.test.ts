@@ -110,7 +110,7 @@ describe('CLT-022 clothing file attachment flow', async () => {
   const { config } = await import('../../src/config/index.js');
   const { authorizeUpload, finalizeUpload } =
     await import('../../src/modules/files/files.service.js');
-  const { readStaffFile } = await import('../../src/modules/files/files.service.js');
+  const { readStaffFile, authorizeStaffImage } = await import('../../src/modules/files/files.service.js');
   const { getDefaultMeasurementGuide, replaceClothingImages } =
     await import('../../src/modules/catalogue/catalogue.service.js');
   const { createTestMembership, createTestTenant } = await import('./helpers/factories.js');
@@ -165,6 +165,75 @@ describe('CLT-022 clothing file attachment flow', async () => {
     );
     expect(storage.authorizedReads).toEqual([]);
     expect(JSON.stringify(result)).not.toContain('reads.example.test');
+  });
+
+  it('issues direct grants only for linked files in the authorized tenant', async () => {
+    const seed = await seedTenant('org_direct_media', 'user_direct_media');
+    const foreign = await seedTenant('org_direct_foreign', 'user_direct_foreign');
+    const productId = await seedProduct(seed, 'DIRECT-001');
+    const linked = await seedAcceptedImage(seed, 'direct-linked', SHA_A, null);
+    const detached = await seedAcceptedImage(seed, 'direct-detached', SHA_B, null);
+    await withTenantTransaction(seed.tenantId, seed.principalId, (client) =>
+      client.query('INSERT INTO product_image (tenant_id, product_id, file_id, display_order) VALUES ($1, $2, $3, 0)', [seed.tenantId, productId, linked]),
+    );
+    const storage = Object.assign(new FakeStorage(), {
+      headObject: () => Promise.resolve({ contentType: 'image/png', contentLength: 512, cacheControl: 'private, no-store' }),
+    });
+    const previous = config.DIRECT_STAFF_MEDIA_ENABLED;
+    config.DIRECT_STAFF_MEDIA_ENABLED = true;
+    try {
+      const input = { ...seed.catalogueContext, requestId: 'req-direct', fileId: linked };
+      const grant = await authorizeStaffImage(input, storage);
+      expect(grant?.read_url).toBeTruthy();
+      expect(storage.authorizedReads).toEqual([{ storageKey: 'tenant-files/' + seed.tenantId + '/direct-linked', expiresInSeconds: 45 }]);
+      await expect(authorizeStaffImage({ ...input, fileId: detached }, storage)).rejects.toMatchObject({ name: 'NotFoundError' });
+      await expect(authorizeStaffImage({ ...input, ...foreign.catalogueContext }, storage)).rejects.toMatchObject({ name: 'NotFoundError' });
+      await expect(authorizeStaffImage({ ...input, permissionCodes: [] }, storage)).rejects.toMatchObject({ name: 'NotFoundError' });
+      expect(storage.authorizedReads).toHaveLength(1);
+    } finally {
+      config.DIRECT_STAFF_MEDIA_ENABLED = previous;
+    }
+  });
+
+  it('signs storefront branding but excludes QR-only and payment-linked files', async () => {
+    const seed = await seedTenant('org_direct_storefront', 'user_direct_storefront');
+    const ids = await withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
+      const image = await client.query<{ id: string }>(
+        `INSERT INTO file_object (tenant_id, purpose, storage_key, sha256, mime_type, byte_size, lifecycle_status, is_private, upload_expires_at, frozen_at)
+         VALUES ($1, 'storefront_asset', $2, $4, 'image/png', 512, 'accepted', true, now(), now()),
+                ($1, 'storefront_asset', $3, $4, 'image/png', 512, 'accepted', true, now(), now()) RETURNING id`,
+        [seed.tenantId, 'tenant-files/' + seed.tenantId + '/brand', 'tenant-files/' + seed.tenantId + '/qr', SHA_A],
+      );
+      const brand = requireRow(image.rows.slice(0, 1), 'brand').id;
+      const qr = requireRow(image.rows.slice(1, 2), 'qr').id;
+      await client.query(
+        `INSERT INTO storefront (tenant_id, branch_id, slug, status, branding)
+         VALUES ($1, $2, 'direct-storefront-test', 'draft', $3::jsonb)`,
+        [seed.tenantId, seed.branchId, JSON.stringify({ logo_file_id: brand })],
+      );
+      await client.query(
+        `INSERT INTO payment_method (tenant_id, name, rail, destination_snapshot, qr_file_id)
+         VALUES ($1, 'QR', 'manual_transfer', '{}'::jsonb, $2)`, [seed.tenantId, qr],
+      );
+      return { brand, qr };
+    });
+    const storage = Object.assign(new FakeStorage(), {
+      headObject: () => Promise.resolve({ contentType: 'image/png', contentLength: 512, cacheControl: 'private, no-store' }),
+    });
+    const previous = config.DIRECT_STAFF_MEDIA_ENABLED;
+    config.DIRECT_STAFF_MEDIA_ENABLED = true;
+    try {
+      const context = { ...seed.catalogueContext, permissionCodes: ['policies.manage', 'payments.manage'] as PermissionCode[], requestId: 'req-direct-storefront' };
+      expect(await authorizeStaffImage({ ...context, fileId: ids.brand }, storage)).not.toBeNull();
+      expect(await authorizeStaffImage({ ...context, fileId: ids.qr }, storage)).toBeNull();
+      await withTenantTransaction(seed.tenantId, seed.principalId, (client) =>
+        client.query("UPDATE payment_method SET qr_file_id = $2 WHERE tenant_id = $1 AND name = 'QR'", [seed.tenantId, ids.brand]),
+      );
+      expect(await authorizeStaffImage({ ...context, fileId: ids.brand }, storage)).toBeNull();
+      expect(storage.authorizedReads).toHaveLength(1);
+    } finally {
+      config.DIRECT_STAFF_MEDIA_ENABLED = previous;
+    }
   });
 
   it('streams only linked accepted files for the authorized tenant and branch', async () => {
@@ -942,6 +1011,7 @@ describe('CLT-022 clothing file attachment flow', async () => {
     seed: Awaited<ReturnType<typeof seedTenant>>,
     label: string,
     sha256: string,
+    versionId: string | null = `version-${label}`,
   ): Promise<FileObjectId> {
     return withTenantTransaction(seed.tenantId, seed.principalId, async (client) => {
       const result = await client.query<{ id: string }>(
@@ -951,7 +1021,7 @@ describe('CLT-022 clothing file attachment flow', async () => {
          VALUES ($1, 'catalogue_image', $2, $3, $4, 'image/png', 512,
                  'accepted', true, now() + interval '10 minutes', now())
          RETURNING id`,
-        [seed.tenantId, `tenant-files/${seed.tenantId}/${label}`, `version-${label}`, sha256],
+        [seed.tenantId, `tenant-files/${seed.tenantId}/${label}`, versionId, sha256],
       );
       return fileObjectId.parse(requireRow(result.rows, 'accepted file').id);
     });

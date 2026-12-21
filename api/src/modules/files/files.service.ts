@@ -10,6 +10,7 @@ import {
   type UploadAuthorizationRequest,
   type UploadAuthorizationResponse,
   type UploadFinalizeResponse,
+  type StaffImageReadGrant,
 } from '@drezivo/contracts';
 
 import { config } from '../../config/index.js';
@@ -43,6 +44,7 @@ import {
   acceptFileObject,
   appendFileAuditEvent,
   insertPendingFile,
+  hasPaymentFileReference,
   readFileObject,
   readStaffFileObject,
   rejectFileObject,
@@ -278,6 +280,52 @@ export async function finalizeUpload(
       );
     }
   });
+}
+
+/** Issues a direct read only for an authorized non-payment image with safe object metadata. */
+export async function authorizeStaffImage(
+  input: FileContext & { branchId: string; requestId: string; fileId: string; width?: ImageVariantWidth | null },
+  storage: ObjectStorage = objectStorage,
+): Promise<StaffImageReadGrant> {
+  if (!config.DIRECT_STAFF_MEDIA_ENABLED || !storage.headObject) return null;
+  const result = await withTenantTransaction(input.tenantId, input.principalId, async (client) => {
+    const query = { tenantId: input.tenantId, branchId: input.branchId, fileId: input.fileId };
+    const file = await readStaffFileObject(client, { ...query, permissionCodes: input.permissionCodes });
+    if (!file) return { file: null, eligible: false };
+    if (file.purpose === 'catalogue_image') return { file, eligible: true };
+    if (file.purpose !== 'storefront_asset' || !input.permissionCodes.includes('policies.manage')) {
+      return { file, eligible: false };
+    }
+    // Restrict the existing storefront query to policy permission, excluding QR-only access.
+    const storefront = await readStaffFileObject(client, { ...query, permissionCodes: ['policies.manage'] });
+    const paymentLinked = storefront ? await hasPaymentFileReference(client, query) : true;
+    return { file, eligible: Boolean(storefront) && !paymentLinked };
+  });
+  if (!result.file) throw new NotFoundError('The requested file could not be found.');
+  if (!result.eligible) return null;
+  const file = result.file;
+  const mimeType = safeFileContentType(file.purpose, file.mime_type);
+  if (mimeType === 'application/pdf') return null;
+  const selected = await selectMediaObject({
+    tenantId: file.tenant_id, fileId: file.id, purpose: file.purpose,
+    storageKey: file.storage_key, versionId: file.version_id, mimeType,
+    byteSize: file.byte_size, width: input.width ?? null,
+  }, storage);
+  if (selected.versionId) return null;
+  const metadata = selected.metadata ?? await storage.headObject(selected.storageKey);
+  const directives = (metadata?.cacheControl ?? '').toLowerCase().split(',').map((value) => value.trim());
+  if (!metadata || !directives.includes('private') || !directives.includes('no-store') ||
+      metadata.contentType !== selected.contentType || metadata.contentLength !== selected.byteSize ||
+      selected.byteSize < 1 || selected.byteSize > 10 * 1024 * 1024) return null;
+  const grant = await storage.authorizeRead({ storageKey: selected.storageKey, expiresInSeconds: 45 });
+  await withTenantTransaction(input.tenantId, input.principalId, (client) =>
+    appendFileAuditEvent(client, {
+      tenantId: input.tenantId, actorKey: input.principalId, action: 'file.read.opened',
+      fileId: file.id, redactedSummary: { purpose: file.purpose, content_type: selected.contentType, byte_size: selected.byteSize },
+      requestId: input.requestId,
+    }),
+  );
+  return { read_url: grant.readUrl, expires_at: grant.expiresAt.toISOString() };
 }
 
 /** Rechecks the active tenant permission and exact file relationship before streaming bytes. */

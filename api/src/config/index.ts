@@ -57,6 +57,7 @@ export const envSchema = z
       false,
     ),
     OBJECT_STORAGE_UPLOADS_ENABLED: strictBooleanEnv('OBJECT_STORAGE_UPLOADS_ENABLED').optional(),
+    DIRECT_STAFF_MEDIA_ENABLED: strictBooleanEnv('DIRECT_STAFF_MEDIA_ENABLED').default(false),
 
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
     SENTRY_DSN: z.string().url().optional(),
@@ -124,8 +125,7 @@ export const envSchema = z
       .min(32, 'OPERATOR_PROOF_LINK_SECRET must be at least 32 characters')
       .max(200)
       .optional(),
-    // Shared only by the API and trusted Next.js media routes. Grants are server-to-server and
-    // short-lived; browsers never receive this value or the signed R2 read URL.
+    // Shared only by the API and trusted media Worker. Browsers never receive this secret.
     MEDIA_READ_GRANT_SECRET: z
       .string()
       .min(32, 'MEDIA_READ_GRANT_SECRET must be at least 32 characters')
